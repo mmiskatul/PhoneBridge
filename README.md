@@ -34,85 +34,96 @@
 - On Windows the app is **self-contained**: `adb` and the phone-side server are built in.
 
 ## Download
-Get the latest version from the **[Releases page](https://github.com/mmiskatul/PhoneBridge/releases/latest)**.
+Get the latest version from the **[Releases page](https://github.com/mmiskatul/PhoneBridge/releases/latest)**. The easiest way is the **installer** for your system:
 
-| System | App (window) | Command line |
+| Your system | Installer (recommended) |
+|---|---|
+| **Windows** 10 / 11 (64-bit) | [`PhoneBridge-Setup.exe`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/PhoneBridge-Setup.exe) |
+| **macOS** Apple Silicon (M1, M2, M3, M4) | [`PhoneBridge-macos-arm64.dmg`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/PhoneBridge-macos-arm64.dmg) |
+| **macOS** Intel | [`PhoneBridge-macos-x64.dmg`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/PhoneBridge-macos-x64.dmg) |
+| **Linux** Debian, Ubuntu, Mint | [`PhoneBridge-linux-x64.deb`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/PhoneBridge-linux-x64.deb) |
+| **Linux** Fedora, openSUSE | [`PhoneBridge-linux-x64.rpm`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/PhoneBridge-linux-x64.rpm) |
+| **Linux** any distribution | [`PhoneBridge-linux-x64.AppImage`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/PhoneBridge-linux-x64.AppImage) |
+
+Prefer a portable folder or a terminal tool? Those are on the same page:
+
+| System | Portable app (no installer) | Command line |
 |---|---|---|
-| **Windows** 10 / 11 (64-bit) | [`phonebridge-app-windows-x64.zip`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-app-windows-x64.zip) | [`phonebridge-windows-x64.zip`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-windows-x64.zip) |
-| **macOS** Apple Silicon (M1, M2, M3, M4) | [`phonebridge-app-macos-arm64.tar.gz`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-app-macos-arm64.tar.gz) | [`phonebridge-macos-arm64.tar.gz`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-macos-arm64.tar.gz) |
+| **Windows** | [`phonebridge-app-windows-x64.zip`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-app-windows-x64.zip) | [`phonebridge-windows-x64.zip`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-windows-x64.zip) |
+| **macOS** Apple Silicon | [`phonebridge-app-macos-arm64.tar.gz`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-app-macos-arm64.tar.gz) | [`phonebridge-macos-arm64.tar.gz`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-macos-arm64.tar.gz) |
 | **macOS** Intel | [`phonebridge-app-macos-x64.tar.gz`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-app-macos-x64.tar.gz) | [`phonebridge-macos-x64.tar.gz`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-macos-x64.tar.gz) |
 | **Linux** x86-64 | [`phonebridge-app-linux-x64.tar.gz`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-app-linux-x64.tar.gz) | [`phonebridge-linux-x64.tar.gz`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-linux-x64.tar.gz) |
 
-> **Which one do I want?** Most people want the **App**. The **Command line** version is for terminals and scripts, and works differently (see [Command line](#command-line-cli)).
+> **Status:** Windows is the most tested system. The macOS and Linux installers are built automatically on every change, but have had much less real-world testing. Please [report problems](https://github.com/mmiskatul/PhoneBridge/issues).
 
-> **Status:** Windows is the most tested system. The macOS and Linux builds are compiled automatically on every change, but have had much less real-world testing. Please [report problems](https://github.com/mmiskatul/PhoneBridge/issues).
+> **"Unknown publisher" warnings:** the installers aren't code-signed yet, so Windows and macOS will ask you to confirm the first run. The steps for each system are below.
 
 ## Install
 
 ### Windows
-1. Download **`phonebridge-app-windows-x64.zip`** from the table above.
-2. **Unblock it first** (this avoids the Windows warnings below): right-click the zip › **Properties** › tick **Unblock** at the bottom › **OK**.
-3. Right-click the zip, choose **Extract All…**, and open the extracted folder.
-4. Click the address bar of the folder, type `powershell` and press Enter, then run:
+**With the installer (recommended)**
+1. Download **`PhoneBridge-Setup.exe`** from the table above.
+2. Double-click it. If Windows shows **"Windows protected your PC"**, click **More info**, then **Run anyway** (the app isn't code-signed yet).
+3. Follow the wizard. You can choose a desktop shortcut. It installs only for you, so **no administrator rights are needed**.
+4. Open **PhoneBridge** from the Start menu.
+
+It installs to `%LOCALAPPDATA%\PhoneBridge`, adds PhoneBridge to **Settings › Apps**, and updating is just running a newer installer.
+
+**Without the installer (portable zip)**
+1. Download **`phonebridge-app-windows-x64.zip`**, right-click it › **Properties** › tick **Unblock** › **OK**.
+2. Right-click the zip › **Extract All…**, open the folder, click the address bar, type `powershell` and press Enter, then run:
    ```powershell
    powershell -ExecutionPolicy Bypass -File install.ps1
    ```
-5. Open **PhoneBridge** from the Start menu or the desktop shortcut.
-
-This installs to `%LOCALAPPDATA%\PhoneBridge`. It does **not** need administrator rights.
 
 **Good to know**
-- Windows SmartScreen may say **"Windows protected your PC"**, because the app isn't code-signed yet (the publisher is "unknown"). It does not mean the file is harmful. Click **More info**, then **Run anyway**. You can check the source yourself: everything here is open source.
 - Windows 10 needs the free *Microsoft Edge WebView2 Runtime* (Windows 11 already has it): <https://developer.microsoft.com/microsoft-edge/webview2/>
 - Nothing else is needed: `adb` and the phone-side server are inside the app.
 
 ### macOS
-1. Pick the right download: **Apple menu › About This Mac**. If it says *Chip: Apple M…* take the **arm64** file, if it says *Processor: Intel* take the **x64** file.
-2. Double-click the `.tar.gz` to extract it. You get a folder named `phonebridge-app-macos-…`.
-3. macOS blocks apps from unknown developers. Remove the block once by opening **Terminal** and running (adjust the folder name):
+**With the disk image (recommended)**
+1. Pick the right download: **Apple menu › About This Mac**. If it says *Chip: Apple M…* take **arm64**, if it says *Processor: Intel* take **x64**.
+2. Open the `.dmg` and drag **PhoneBridge** into **Applications**.
+3. The first time, **right-click** PhoneBridge in Applications and choose **Open**, then **Open** again. macOS asks because the app isn't signed yet. If it says the app is "damaged", open **Terminal** and run:
    ```bash
-   cd ~/Downloads/phonebridge-app-macos-arm64
-   xattr -dr com.apple.quarantine .
+   xattr -dr com.apple.quarantine /Applications/PhoneBridge.app
    ```
-4. Start the app:
-   ```bash
-   ./phonebridge-app
-   ```
-   Optional: move the folder to `~/Applications` so you can find it again.
 
 On first start the app downloads Android's `adb` tool (about 10 MB) into `~/.phonebridge/tools`. macOS 13 or newer is recommended, because the app uses the system web view's video decoder.
 
-### Linux
-1. Install the libraries the window needs.
-   - **Debian / Ubuntu / Mint:**
-     ```bash
-     sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1
-     ```
-   - **Fedora:**
-     ```bash
-     sudo dnf install webkit2gtk4.1 gtk3 libayatana-appindicator-gtk3
-     ```
-   - **Arch / Manjaro:**
-     ```bash
-     sudo pacman -S webkit2gtk-4.1 gtk3 libayatana-appindicator
-     ```
-2. Download **`phonebridge-app-linux-x64.tar.gz`**, then:
-   ```bash
-   tar -xzf phonebridge-app-linux-x64.tar.gz
-   cd phonebridge-app-linux-x64
-   ./phonebridge-app
-   ```
-3. If your phone is never detected, allow USB access for Android devices (the "udev rules"):
-   ```bash
-   # Debian / Ubuntu
-   sudo apt install android-sdk-platform-tools-common
-   # then unplug and replug the phone
-   ```
-   On other distributions, install the package called `android-udev-rules` or `android-tools`.
+**Without the installer:** download the `phonebridge-app-macos-*.tar.gz`, extract it, run `xattr -dr com.apple.quarantine .` in that folder, then `./phonebridge-app`.
 
-On first start the app downloads Android's `adb` tool (about 10 MB) into `~/.phonebridge/tools`.
+### Linux
+Pick **one**:
+
+- **Debian, Ubuntu, Mint** (`.deb`): it installs the libraries it needs by itself.
+  ```bash
+  sudo apt install ./PhoneBridge-linux-x64.deb
+  ```
+- **Fedora, openSUSE** (`.rpm`):
+  ```bash
+  sudo dnf install ./PhoneBridge-linux-x64.rpm
+  ```
+- **Any distribution** (`.AppImage`, nothing to install):
+  ```bash
+  chmod +x PhoneBridge-linux-x64.AppImage
+  ./PhoneBridge-linux-x64.AppImage
+  ```
+  If it says it can't run, install FUSE 2 (`sudo apt install libfuse2`) or start it with `--appimage-extract-and-run`.
+
+After a `.deb` or `.rpm` install, open **PhoneBridge** from your applications menu, or run `phonebridge-app` in a terminal.
+
+If your phone is never detected, allow USB access for Android devices (the "udev rules"):
+```bash
+# Debian / Ubuntu
+sudo apt install android-sdk-platform-tools-common
+# then unplug and replug the phone
+```
+On other distributions, install the package called `android-udev-rules` or `android-tools`. On first start the app downloads Android's `adb` tool (about 10 MB) into `~/.phonebridge/tools`.
 
 > **Linux note:** the app's window uses WebKitGTK. Live video relies on the web view's built-in video decoder, which some WebKitGTK versions don't provide. If the mirror window stays black on your system, use the **command line** version below, which uses the standard scrcpy window.
+
+**Portable archive:** `phonebridge-app-linux-x64.tar.gz` (extract it, install the libraries `libwebkit2gtk-4.1-0 libgtk-3-0` yourself, run `./phonebridge-app`).
 
 ### Command line (CLI)
 The command-line version opens the standard scrcpy window. It downloads `adb` and `scrcpy` for you on the first run and works on every system.
@@ -229,11 +240,12 @@ Both devices must be on the **same Wi-Fi**. iPhone mirroring is wireless, so it'
 Still stuck? [Open an issue](https://github.com/mmiskatul/PhoneBridge/issues) and say your system, phone model, and what you see.
 
 ## Update and uninstall
-**Update:** download the newest zip or archive from [Releases](https://github.com/mmiskatul/PhoneBridge/releases/latest) and install again. On Windows, running `install.ps1` replaces the old version. Your settings are kept.
+**Update:** download the newest installer from [Releases](https://github.com/mmiskatul/PhoneBridge/releases/latest) and run it. Your settings are kept.
 
-**Uninstall (Windows):** delete the folder `%LOCALAPPDATA%\PhoneBridge`, delete the *PhoneBridge* shortcuts from your desktop and Start menu, and optionally delete `%USERPROFILE%\.phonebridge`.
-
-**Uninstall (macOS / Linux):** delete the app folder and `~/.phonebridge`.
+**Uninstall**
+- **Windows:** **Settings › Apps › Installed apps › PhoneBridge › Uninstall**. (Portable install: delete `%LOCALAPPDATA%\PhoneBridge` and the shortcuts.)
+- **macOS:** drag PhoneBridge from Applications to the Bin, and delete `~/.phonebridge`.
+- **Linux:** `sudo apt remove phone-bridge` for the `.deb`, `sudo dnf remove phone-bridge` for the `.rpm`; for the AppImage just delete the file. Optionally delete `~/.phonebridge`.
 
 ## Build from source
 You need [Rust](https://rustup.rs). On Linux also install:

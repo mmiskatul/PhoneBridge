@@ -155,7 +155,7 @@ PhoneBridge asks the phone for permission by itself as soon as it's plugged in. 
 
 ## Using PhoneBridge
 1. Open **PhoneBridge** with the phone connected.
-2. Click **How should it look?** (a pop-up opens above the button) and choose one:
+2. Click **How should it look?** (a pop-up opens next to it) and choose one:
 
    | Choice | Good for | Picture size | Smoothness | Sharpness |
    |---|---|---|---|---|
@@ -168,11 +168,11 @@ PhoneBridge asks the phone for permission by itself as soon as it's plugged in. 
 
 <p align="center"><img src="docs/images/preset_pop.png" alt="Choosing how it should look" width="70%"></p>
 
-**More options** sits right under your phone's details, so everything is visible at once. It lets you change each part yourself:
+**More options** sits right under it, so everything is visible at once. It lets you change each part yourself:
 
 - **Picture size:** lists the exact sizes for *your* phone, for example `Max · 1440×3200`, `QHD · 1152×2560`, `Full HD · 864×1920`. Smaller is faster.
 - **Smoothness:** how many pictures per second. Your phone's best is shown (for example 120).
-- **Sharpness:** how much detail is sent. **Max** is measured from your real USB cable, so it never promises more than the cable can carry. A faster cable or port allows more.
+- **Sharpness:** how much detail is sent. **Max** is measured from your real USB cable (the speed is shown with your phone's details), so it never promises more than the cable can carry. A faster cable or port allows more.
 - **Phone sound:** a switch in the main window. It plays the phone's audio on the computer.
 
 ### The mirror window

@@ -15,7 +15,7 @@
 - [Download](#download)
 - [Install](#install): [Windows](#windows) · [macOS](#macos) · [Linux](#linux) · [Command line](#command-line-cli)
 - [Set up your phone](#set-up-your-phone)
-- [Using PhoneBridge](#using-phonebridge)
+- [Using PhoneBridge](#using-phonebridge) · [Using it in OBS](#using-phonebridge-in-obs-or-other-recording-software)
 - [iPhone](#iphone)
 - [Troubleshooting](#troubleshooting)
 - [Update and uninstall](#update-and-uninstall)
@@ -27,9 +27,10 @@
 - **Control from the computer:** click, drag and scroll in the mirror window to use the phone. Back and Home are one click away.
 - **Phone sound on your computer.**
 - **Picks the right "maximum" for you:** it measures how fast your USB cable really is and never offers a sharpness your cable can't carry.
-- **Window follows your phone:** rotate the phone and the window rotates with it.
+- **Window follows your phone:** rotate the phone and the window rotates with it, growing and shrinking around its own center so it stays where you put it.
 - **Plug and play:** open the app with the phone connected. It asks the phone for permission automatically.
-- Screenshots straight from the main window or with a keyboard shortcut.
+- Screenshots straight from the main window or with **Ctrl + S**.
+- **Real installers** for Windows (`.exe`), macOS (`.dmg`) and Linux (`.deb`, `.rpm`, `.AppImage`).
 - **iPhone** wireless mirroring through AirPlay.
 - On Windows the app is **self-contained**: `adb` and the phone-side server are built in.
 
@@ -188,7 +189,7 @@ PhoneBridge asks the phone for permission by itself as soon as it's plugged in. 
 - **Phone sound:** a switch in the main window. It plays the phone's audio on the computer.
 
 ### The mirror window
-The mirror window is just your phone, nothing else. When you rotate the phone, the window rotates with it: tall for portrait, wide and big for landscape.
+The mirror window is just your phone, nothing else. When you rotate the phone, the window rotates with it: tall for portrait, wide and big for landscape. It resizes **around its own center**, so it grows and shrinks equally on the left and right (and top and bottom) instead of from one corner, and it never moves off the screen.
 
 <p align="center">
   <img src="docs/images/mirror_p.png" alt="Mirror window, portrait" width="26%">
@@ -206,6 +207,15 @@ The mirror window is just your phone, nothing else. When you rotate the phone, t
 | Sound on / off | **M** |
 | **Stop mirroring** | Close the window |
 
+### Using PhoneBridge in OBS (or other recording software)
+Add a **Window Capture** source and pick **`[PhoneBridge.exe]: PhoneBridge - Screen`**. The picture is just the phone, with no toolbar or borders around it.
+
+Because the window changes size when you rotate the phone, keep it centered on your canvas like this:
+1. Right-click the source › **Transform** › **Edit Transform**.
+2. Set **Positional Alignment** to **Center**.
+3. Set **Position** to half your canvas size (for example **960 × 540** on a 1920×1080 canvas).
+
+OBS anchors a Window Capture at its top-left corner by default, which is why a bigger window would otherwise grow toward the right.
 
 ## iPhone
 iPhones don't allow USB debugging, so PhoneBridge uses **AirPlay**: your computer pretends to be an AirPlay screen, and your iPhone mirrors to it over Wi-Fi.
@@ -233,6 +243,8 @@ Both devices must be on the **same Wi-Fi**. iPhone mirroring is wireless, so it'
 | **Black window for one app** | Some apps (banking, some video apps) block screen capture on purpose. This can't be changed. |
 | **"Windows protected your PC" (SmartScreen)** | The app isn't code-signed yet. Click **More info**, then **Run anyway**. To avoid it, unblock the zip before extracting (right-click › Properties › Unblock). |
 | **PowerShell says the script is "not digitally signed" or from an "untrusted publisher"** | The script still has the "downloaded from the internet" mark. Run the install command exactly as shown (it uses `-ExecutionPolicy Bypass`), or first run `Get-ChildItem -Recurse \| Unblock-File` in the extracted folder. |
+| **In OBS the phone grows to the right when I rotate** | OBS anchors the source at its top-left corner. Set the source's **Positional Alignment** to **Center** (see [Using PhoneBridge in OBS](#using-phonebridge-in-obs-or-other-recording-software)). |
+| **AppImage won't start (Linux)** | Install FUSE 2 (`sudo apt install libfuse2`), or run it with `--appimage-extract-and-run`. |
 | **Window doesn't open (Linux)** | Your WebKitGTK may lack the video decoder. Use the [command line](#command-line-cli) version. |
 | **Phone shows "Unauthorized" again** | Android turns USB permission off after a while unless you ticked *Always allow*. Tick it. |
 | **Max sharpness is lower than I expected** | The number comes from a real speed test of your cable. A faster cable or a USB 3 port raises it. |
@@ -260,22 +272,35 @@ cargo build --release                       # the CLI   -> target/release/phoneb
 
 On Windows, `installer/install.ps1` installs the app you just built.
 
+**Build the installers yourself**
+
+| System | How |
+|---|---|
+| Windows `PhoneBridge-Setup.exe` | Install [Inno Setup](https://jrsoftware.org/isinfo.php), build the app, then run `iscc installer\PhoneBridge.iss`. The file appears in `dist/`. |
+| macOS `.dmg` | `npm install -g @tauri-apps/cli@2`, then `tauri build --bundles dmg` |
+| Linux `.deb` / `.rpm` | `npm install -g @tauri-apps/cli@2`, then `tauri build --bundles deb,rpm` |
+| Linux `.AppImage` | `tauri build --bundles appimage` |
+
+The macOS and Linux installers are written to `target/release/bundle/`.
+
 | Folder | Purpose |
 |---|---|
 | `src/` | Core library and the `phonebridge` command-line tool |
 | `src-tauri/` | The desktop app (Tauri, Rust) with the bundled `adb` and phone-side server |
 | `ui/` | The app's interface (plain HTML, CSS and JavaScript) |
-| `installer/` | Windows install script |
+| `installer/` | Windows install script and the Inno Setup installer script |
+| `.github/workflows/` | Builds for every system and publishes releases |
 | `docs/images/` | Screenshots used in this README |
 | `site/` | Download page for the project website |
 
-Releases are built automatically by GitHub Actions: pushing a tag like `v0.1.0` builds every system and attaches the files to a release.
+Releases are built automatically by GitHub Actions: pushing a tag like `v0.1.2` builds the app, the portable archives, the command-line tool and every installer for all systems, and attaches the files to a release. See what changed in each version on the [Releases page](https://github.com/mmiskatul/PhoneBridge/releases).
 
 ## Known limits
 - **Phone call audio** can't be captured by any computer app on Android. PhoneBridge alerts you to incoming calls and opens Phone Link on Windows, so you can answer with your headset over Bluetooth.
 - **Your computer's microphone can't be sent into the phone** on a normal (non-rooted) Android phone.
 - iPhone mirroring is wireless (AirPlay) and needs UxPlay.
-- Recording and the separate scrcpy window are only in the command-line version.
+- Recording is only available in the command-line version, for example `phonebridge -- --record=video.mp4`.
+- The installers and apps aren't code-signed yet, so Windows and macOS ask you to confirm the first run.
 - macOS and Linux have had little real-world testing so far.
 - The screenshots in this README show the real interface with sample content, not a real phone.
 

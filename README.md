@@ -29,7 +29,7 @@
 - **Picks the right "maximum" for you:** it measures how fast your USB cable really is and never offers a sharpness your cable can't carry.
 - **Window follows your phone:** rotate the phone and the window rotates with it.
 - **Plug and play:** open the app with the phone connected. It asks the phone for permission automatically.
-- Screenshots, back and front camera as sources, or open a single app in its own window.
+- Screenshots straight from the main window or with a keyboard shortcut.
 - **iPhone** wireless mirroring through AirPlay.
 - On Windows the app is **self-contained**: `adb` and the phone-side server are built in.
 
@@ -194,7 +194,6 @@ The mirror window is just your phone, nothing else. When you rotate the phone, t
 | Sound on / off | **M** |
 | **Stop mirroring** | Close the window |
 
-You can also use **More sources** in the main window to show the back or front camera, or to open **one app** (for example Instagram or YouTube) in its own window.
 
 ## iPhone
 iPhones don't allow USB debugging, so PhoneBridge uses **AirPlay**: your computer pretends to be an AirPlay screen, and your iPhone mirrors to it over Wi-Fi.
@@ -208,7 +207,7 @@ iPhones don't allow USB debugging, so PhoneBridge uses **AirPlay**: your compute
 2. In PhoneBridge, switch to **iPhone** and press **Start receiver**.
 3. On the iPhone: **Control Center › Screen Mirroring › PhoneBridge**.
 
-Both devices must be on the **same Wi-Fi**. iPhone mirroring is wireless, so it's less sharp than the Android USB connection, and per-app and camera sources are Android only.
+Both devices must be on the **same Wi-Fi**. iPhone mirroring is wireless, so it's less sharp than the Android USB connection.
 
 ## Troubleshooting
 

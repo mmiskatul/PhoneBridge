@@ -46,6 +46,19 @@ CLI options:
 | `phonebridge -s SERIAL` | Choose a device when several are connected |
 | `phonebridge -- --video-bit-rate 40M` | Pass any option through to scrcpy |
 
+## Mirror window controls
+The mirror window is just the phone screen, with no toolbar. When the phone rotates, the window rotates with it.
+
+| Action | How |
+|---|---|
+| Tap / drag / scroll | Click, drag, mouse wheel |
+| Back | Right-click, or Esc / Backspace |
+| Home | Middle-click, or the Home key |
+| Recent apps | Ctrl+R |
+| Screenshot | Ctrl+S |
+| Sound on/off | M |
+| Stop mirroring | Close the window |
+
 ## Set up your Android phone (once)
 1. Settings › About phone › tap **Build number** 7 times.
 2. Settings › Developer options › turn on **USB debugging**.

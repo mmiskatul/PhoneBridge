@@ -141,8 +141,10 @@ function renderPanel() {
     <div class="row"><div class="n">Phone sound<span>Play the phone's audio on this PC</span></div>${sw('audio', c.audio)}</div>
     <button class="dd" data-pop="preset"><span class="ddl">How should it look?</span><span class="ddv">${esc(presetName)}</span><i class="chev"></i></button>
     ${lives.length ? `<div class="chips">${lives.map((r) => `<span class="chip">${esc(r.label)}<button data-stop="${r.id}">Stop</button></span>`).join('')}</div>` : ''}
-    ${runningBy('Screen') ? '<button class="btn stop" id="stopall">Stop mirroring</button>' : `<button class="btn go" id="go" ${d ? '' : 'disabled'}>Start mirroring</button>`}
-    <button class="btn" id="shot" ${d ? '' : 'disabled'}>Take screenshot</button>
+    <div class="btnrow">
+      ${runningBy('Screen') ? '<button class="btn stop" id="stopall">Stop mirroring</button>' : `<button class="btn go" id="go" ${d ? '' : 'disabled'}>Start mirroring</button>`}
+      <button class="btn" id="shot" ${d ? '' : 'disabled'} title="Take a screenshot of the phone">Screenshot</button>
+    </div>
     <button class="dd flat" data-pop="sources" ${d ? '' : 'disabled'}><span class="ddv">More sources</span><i class="chev"></i></button>`;
   bindPanel();
 }

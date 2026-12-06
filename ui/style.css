@@ -154,3 +154,9 @@ select.big:hover { border-color: #55555b; }
 /* settings shown directly under the phone details */
 .setcard { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 6px 4px 4px; }
 .settitle { font-size: 12px; color: var(--mute); font-weight: 600; padding: 4px 10px 2px; }
+
+/* Start and Screenshot share one row */
+.btnrow { display: flex; gap: 8px; }
+.btnrow .btn { width: auto; }
+.btnrow .btn.go, .btnrow .btn.stop { flex: 3; }
+.btnrow #shot { flex: 2; padding-left: 8px; padding-right: 8px; }

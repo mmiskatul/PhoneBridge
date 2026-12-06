@@ -530,6 +530,35 @@ async fn start_stream(
     Ok(id)
 }
 
+fn app_icon() -> tauri::image::Image<'static> {
+    tauri::image::Image::from_bytes(include_bytes!("../icons/icon.png")).expect("app icon")
+}
+
+/// Windows draws the taskbar button from the window's "big" icon, so set both sizes explicitly.
+#[cfg(windows)]
+fn set_window_icons(hwnd: isize) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{CreateIconFromResourceEx, SendMessageW, ICON_BIG, ICON_SMALL, WM_SETICON};
+    static PNG: &[u8] = include_bytes!("../icons/icon-256.png");
+    unsafe {
+        for (kind, size) in [(ICON_BIG, 256), (ICON_SMALL, 32)] {
+            let h = CreateIconFromResourceEx(PNG.as_ptr(), PNG.len() as u32, 1, 0x0003_0000, size, size, 0);
+            if !h.is_null() {
+                SendMessageW(hwnd as _, WM_SETICON, kind as usize, h as isize);
+            }
+        }
+    }
+}
+#[cfg(not(windows))]
+fn set_window_icons(_hwnd: isize) {}
+
+fn apply_icons(w: &tauri::WebviewWindow) {
+    let _ = w.set_icon(app_icon());
+    #[cfg(windows)]
+    if let Ok(h) = w.hwnd() {
+        set_window_icons(h.0 as isize);
+    }
+}
+
 fn pct(s: &str) -> String {
     s.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-_.".contains(&b) { (b as char).to_string() } else { format!("%{:02X}", b) }).collect()
 }
@@ -553,12 +582,14 @@ async fn open_mirror(app: tauri::AppHandle, kind: String, label: String, serial:
         "mirror.html?kind={}&label={}&serial={}&res={}&fps={}&bitrate={}&audio={}",
         pct(&kind), pct(&label), pct(&serial), pct(&s.res), s.fps.map(|f| f.to_string()).unwrap_or_else(|| "max".into()), s.bitrate, if s.audio { 1 } else { 0 }
     );
-    tauri::WebviewWindowBuilder::new(&app, &label_w, tauri::WebviewUrl::App(url.into()))
+    let win = tauri::WebviewWindowBuilder::new(&app, &label_w, tauri::WebviewUrl::App(url.into()))
         .title(format!("PhoneBridge - {label}"))
+        .icon(app_icon()).map_err(|e| e.to_string())?
         .inner_size(w, h + toolbar)
         .min_inner_size(240.0, 360.0)
         .build()
         .map_err(|e| e.to_string())?;
+    apply_icons(&win);
     Ok(())
 }
 
@@ -717,6 +748,12 @@ async fn set_calls(serial: String, on: bool, state: State<'_, AppState>) -> Resu
 fn main() {
     let app = tauri::Builder::default()
         .manage(AppState(Mutex::new(Inner::default())))
+        .setup(|app| {
+            if let Some(w) = app.get_webview_window("main") {
+                apply_icons(&w);
+            }
+            Ok(())
+        })
         .on_window_event(|window, event| {
             if let WindowEvent::Destroyed = event {
                 let label = window.label().to_string();

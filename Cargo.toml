@@ -1,0 +1,22 @@
+[package]
+name = "phonebridge"
+version = "0.3.0"
+edition = "2021"
+description = "Cross-platform phone screen + audio + call handling, built on scrcpy."
+
+[workspace]
+members = ["src-tauri"]
+default-members = ["."]
+
+[dependencies]
+ureq = "2"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+flate2 = "1"
+tar = "0.4"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

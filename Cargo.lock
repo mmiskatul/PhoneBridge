@@ -2313,7 +2313,7 @@ dependencies = [
 
 [[package]]
 name = "phonebridge"
-version = "0.3.0"
+version = "0.1.0"
 dependencies = [
  "flate2",
  "tar",
@@ -2323,7 +2323,7 @@ dependencies = [
 
 [[package]]
 name = "phonebridge-app"
-version = "0.4.0"
+version = "0.1.0"
 dependencies = [
  "phonebridge",
  "serde",

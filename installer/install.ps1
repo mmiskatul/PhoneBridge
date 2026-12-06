@@ -24,4 +24,6 @@ foreach ($t in @((Join-Path ([Environment]::GetFolderPath('Programs')) 'PhoneBri
     $s.Description = 'PhoneBridge - phone mirroring'
     $s.Save()
 }
+# Make Windows pick up the new icon instead of a stale cached one.
+try { & "$env:SystemRoot\System32\ie4uinit.exe" -ClearIconCache; & "$env:SystemRoot\System32\ie4uinit.exe" -show } catch {}
 Write-Host "Installed to $dest. Open PhoneBridge from the Start menu or desktop."

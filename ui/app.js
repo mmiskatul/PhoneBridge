@@ -1,19 +1,19 @@
 const { invoke } = window.__TAURI__.core;
 
 /* ---------- state ---------- */
-const DEFAULTS = { autoMirror: true, preset: 'quality', res: 'native', fps: 60, bitrate: 60, audio: true, calls: true, ipH: 1080, ipF: 60 };
+const DEFAULTS = { preset: 'quality', res: 'native', fps: 'max', bitrate: 'max', audio: true, calls: true, ipH: 1080, ipF: 60 };
 const PRESETS = {
-  gaming:   { name: 'Low latency',   desc: 'Fastest response', res: '1080', fps: 60,    bitrate: 12 },
-  balanced: { name: 'Balanced',      desc: 'Sharp + smooth', res: '1080',   fps: 'max', bitrate: 20 },
-  quality:  { name: 'Maximum quality', desc: 'Native, 60 fps, 60 Mbps', res: 'native', fps: 60, bitrate: 60 },
-  battery:  { name: 'Battery saver', desc: 'Light on phone', res: '720',    fps: 30,    bitrate: 6 },
+  quality:  { name: 'Best picture',  desc: 'Sharpest and smoothest',       res: 'native', fps: 'max', bitrate: 'max' },
+  balanced: { name: 'Balanced',      desc: 'Good picture, runs smoothly',   res: '1080',   fps: 'max', bitrate: 24 },
+  gaming:   { name: 'Fast response', desc: 'Quickest. For games and typing', res: '1080',  fps: 60,    bitrate: 12 },
+  battery:  { name: 'Battery saver', desc: 'Light on your phone',           res: '720',    fps: 30,    bitrate: 6 },
 };
 const S = {
   st: null, mode: 'android', preview: null, snapDims: '', previewing: false, apps: null, filter: '', downloading: false,
   manualMode: false,
-  cfg: Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('pb.cfg.v5') || '{}')),
+  cfg: Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('pb.cfg.v6') || '{}')),
 };
-const save = () => localStorage.setItem('pb.cfg.v5', JSON.stringify(S.cfg));
+const save = () => localStorage.setItem('pb.cfg.v6', JSON.stringify(S.cfg));
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const dev = () => (S.st && S.st.devices[0]) || null;
@@ -27,7 +27,7 @@ function toast(msg, err = false, action) {
 }
 function settings() {
   const c = S.cfg;
-  return { res: c.res, fps: c.fps === 'max' ? null : Number(c.fps), bitrate: Number(c.bitrate), audio: !!c.audio, record: false };
+  return { res: c.res, fps: c.fps === 'max' ? null : Number(c.fps), bitrate: c.bitrate === 'max' ? 100 : Number(c.bitrate), audio: !!c.audio, record: false };
 }
 const opt = (v, l, cur) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${l}</option>`;
 
@@ -116,12 +116,11 @@ function renderPanel() {
   const lives = running().filter((r) => r.live);
   const maxf = d ? d.max_fps : 60;
   p.innerHTML = `
-    <div class="sec"><h3>Quality</h3><div class="presets">${Object.entries(PRESETS).map(([k, x]) => `<button class="preset ${c.preset === k ? 'sel' : ''}" data-preset="${k}"><b>${x.name}</b><span>${x.desc}</span></button>`).join('')}</div></div>
-    <details><summary>Advanced</summary><div class="body">
-      <div class="f"><label>Resolution</label><select data-sel="res">${opt('native', 'Native (max)', c.res)}${opt('1080', '1080p', c.res)}${opt('720', '720p', c.res)}</select></div>
-      <div class="f"><label>Frame rate</label><select data-sel="fps">${opt('max', 'Max (' + maxf + ' fps)', c.fps)}${opt(60, '60 fps', c.fps)}${opt(30, '30 fps', c.fps)}</select></div>
-      <div class="f"><label>Bitrate <b id="brv">${c.bitrate}</b> M</label><input type="range" id="br" min="4" max="100" value="${c.bitrate}"></div></div></details>
-    <div class="row"><div class="n">Mirror automatically<span>Start as soon as the phone connects</span></div>${sw('autoMirror', c.autoMirror)}</div>
+    <div class="sec"><h3>How should it look?</h3><div class="presets">${Object.entries(PRESETS).map(([k, x]) => `<button class="preset ${c.preset === k ? 'sel' : ''}" data-preset="${k}"><b>${x.name}</b><span>${x.desc}</span></button>`).join('')}</div></div>
+    <details><summary>More options</summary><div class="body">
+      <div class="f"><label>Picture size</label><select data-sel="res">${opt('1080', 'Full HD (1080p)', c.res)}${opt('720', 'HD (720p)', c.res)}${opt('native', "Max (your phone's best)", c.res)}</select></div>
+      <div class="f"><label>Smoothness</label><select data-sel="fps">${opt(30, 'Standard (30 per second)', c.fps)}${opt(60, 'Smooth (60 per second)', c.fps)}${opt('max', "Max (your phone's best: " + maxf + ')', c.fps)}</select></div>
+      <div class="f"><label>Sharpness</label><select data-sel="bitrate">${opt(12, 'Standard', c.bitrate)}${opt(24, 'Good', c.bitrate)}${opt(40, 'High', c.bitrate)}${opt(60, 'Very high', c.bitrate)}${opt('max', "Max (your phone's best)", c.bitrate)}</select></div></div></details>
     <div class="row"><div class="n">Phone sound<span>Play the phone's audio on this PC</span></div>${sw('audio', c.audio)}</div>
     <div class="grow"></div>
     ${lives.length ? `<div class="chips">${lives.map((r) => `<span class="chip">${esc(r.label)}<button data-stop="${r.id}">Stop</button></span>`).join('')}</div>` : ''}
@@ -139,14 +138,12 @@ function bindPanel() {
   p.querySelectorAll('[data-stop]').forEach((b) => (b.onclick = () => stop(Number(b.dataset.stop))));
   p.querySelectorAll('[data-src]').forEach((b) => (b.onclick = () => { const [k, l] = b.dataset.src.split(':'); startLive(k, l); }));
   p.querySelectorAll('[data-sel]').forEach((e) => (e.onchange = () => {
-    const k = e.dataset.sel, v = e.value; S.cfg[k] = ['ipH', 'ipF'].includes(k) || (k === 'fps' && v !== 'max') ? Number(v) : v;
-    if (['res', 'fps'].includes(k)) S.cfg.preset = 'custom'; save(); renderPanel();
+    const k = e.dataset.sel, v = e.value; S.cfg[k] = ['ipH', 'ipF'].includes(k) || ((k === 'fps' || k === 'bitrate') && v !== 'max') ? Number(v) : v;
+    if (['res', 'fps', 'bitrate'].includes(k)) S.cfg.preset = 'custom'; save(); renderPanel();
   }));
   p.querySelectorAll('[data-sw]').forEach((e) => (e.onchange = async () => {
     S.cfg[e.dataset.sw] = e.checked; save();
   }));
-  const br = document.getElementById('br');
-  if (br) { br.oninput = () => (document.getElementById('brv').textContent = br.value); br.onchange = () => { S.cfg.bitrate = Number(br.value); S.cfg.preset = 'custom'; save(); }; }
   one('go', () => startLive('screen', 'Screen')); one('stopall', stopAll); one('shot', shot);
   one('ipstart', () => iphone(true)); one('ipstop', () => iphone(false)); one('addapp', openAddApp);
 }
@@ -177,7 +174,6 @@ async function refresh(force) {
     const d = st.devices[0];
     if (d && d.serial !== lastSerial) {
       lastSerial = d.serial; S.apps = null; S.preview = null; if (S.cfg.calls) invoke('set_calls', { serial: d.serial, on: true }); setTimeout(loadPreview, 300);
-      if (S.cfg.autoMirror && st.tools_ready && !isLive()) { toast('Phone connected, starting mirror…'); startLive('screen', 'Screen'); }
     }
     if (!d) { lastSerial = null; S.preview = null; }
     const live = isLive(); if (wasLive && !live) { S.preview = null; setTimeout(loadPreview, 1500); } if (live && !wasLive) S.preview = null; wasLive = live;

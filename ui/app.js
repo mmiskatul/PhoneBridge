@@ -1,19 +1,19 @@
 const { invoke } = window.__TAURI__.core;
 
 /* ---------- state ---------- */
-const DEFAULTS = { autoMirror: true, preset: 'gaming', res: '1080', fps: 60, bitrate: 12, audio: true, calls: true, ipH: 1080, ipF: 60 };
+const DEFAULTS = { autoMirror: true, preset: 'quality', res: 'native', fps: 60, bitrate: 60, audio: true, calls: true, ipH: 1080, ipF: 60 };
 const PRESETS = {
   gaming:   { name: 'Low latency',   desc: 'Fastest response', res: '1080', fps: 60,    bitrate: 12 },
   balanced: { name: 'Balanced',      desc: 'Sharp + smooth', res: '1080',   fps: 'max', bitrate: 20 },
-  quality:  { name: 'Best quality',  desc: 'Highest detail', res: 'native', fps: 'max', bitrate: 50 },
+  quality:  { name: 'Maximum quality', desc: 'Native, 60 fps, 60 Mbps', res: 'native', fps: 60, bitrate: 60 },
   battery:  { name: 'Battery saver', desc: 'Light on phone', res: '720',    fps: 30,    bitrate: 6 },
 };
 const S = {
   st: null, mode: 'android', preview: null, snapDims: '', previewing: false, apps: null, filter: '', downloading: false,
   manualMode: false,
-  cfg: Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('pb.cfg.v4') || '{}')),
+  cfg: Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('pb.cfg.v5') || '{}')),
 };
-const save = () => localStorage.setItem('pb.cfg.v4', JSON.stringify(S.cfg));
+const save = () => localStorage.setItem('pb.cfg.v5', JSON.stringify(S.cfg));
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const dev = () => (S.st && S.st.devices[0]) || null;
@@ -120,7 +120,7 @@ function renderPanel() {
     <details><summary>Advanced</summary><div class="body">
       <div class="f"><label>Resolution</label><select data-sel="res">${opt('native', 'Native (max)', c.res)}${opt('1080', '1080p', c.res)}${opt('720', '720p', c.res)}</select></div>
       <div class="f"><label>Frame rate</label><select data-sel="fps">${opt('max', 'Max (' + maxf + ' fps)', c.fps)}${opt(60, '60 fps', c.fps)}${opt(30, '30 fps', c.fps)}</select></div>
-      <div class="f"><label>Bitrate <b id="brv">${c.bitrate}</b> M</label><input type="range" id="br" min="4" max="80" value="${c.bitrate}"></div></div></details>
+      <div class="f"><label>Bitrate <b id="brv">${c.bitrate}</b> M</label><input type="range" id="br" min="4" max="100" value="${c.bitrate}"></div></div></details>
     <div class="row"><div class="n">Mirror automatically<span>Start as soon as the phone connects</span></div>${sw('autoMirror', c.autoMirror)}</div>
     <div class="row"><div class="n">Phone sound<span>Play the phone's audio on this PC</span></div>${sw('audio', c.audio)}</div>
     <div class="grow"></div>

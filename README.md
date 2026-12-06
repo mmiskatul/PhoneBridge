@@ -1,99 +1,267 @@
 # PhoneBridge
 
-Free, open-source phone mirroring for Windows, macOS and Linux. Plug in your phone, press **Start mirroring**, and it appears live in its own window that you can click, scroll and control. No account, no subscription, no cloud.
+[![Release](https://img.shields.io/github/v/release/mmiskatul/PhoneBridge?style=flat-square&color=black)](https://github.com/mmiskatul/PhoneBridge/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-black?style=flat-square)](LICENSE)
+![Platforms](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-black?style=flat-square)
 
-- **Android:** over a USB cable. Native resolution up to your phone's refresh rate (for example 1440×3200 at 120 fps). Phone sound plays on your PC. Click, drag and scroll in the mirror window to use the phone.
-- **iPhone:** wireless through AirPlay (needs the free [UxPlay](https://github.com/FDH2/UxPlay) receiver).
-- **Plug and play:** open the app with the phone connected. It asks the phone for permission. Tap **Allow**, choose how it should look (Best picture, Balanced, Fast response or Battery saver) and press **Start mirroring**.
+**Free, open-source phone mirroring for your computer.** Plug in your phone, choose how it should look, press **Start mirroring**, and your phone appears live in its own window that you can click, scroll and control. No account, no subscription, no cloud: everything stays between your phone and your computer.
+
+<p align="center">
+  <img src="docs/images/options.png" alt="PhoneBridge main window" width="760">
+</p>
+
+## Contents
+- [Features](#features)
+- [Download](#download)
+- [Install](#install): [Windows](#windows) · [macOS](#macos) · [Linux](#linux) · [Command line](#command-line-cli)
+- [Set up your phone](#set-up-your-phone)
+- [Using PhoneBridge](#using-phonebridge)
+- [iPhone](#iphone)
+- [Troubleshooting](#troubleshooting)
+- [Update and uninstall](#update-and-uninstall)
+- [Build from source](#build-from-source)
+- [Known limits](#known-limits)
+
+## Features
+- **Android over USB:** your phone's full resolution (for example 1440×3200) at up to its refresh rate (for example 120 fps).
+- **Control from the computer:** click, drag and scroll in the mirror window to use the phone. Back and Home are one click away.
+- **Phone sound on your computer.**
+- **Picks the right "maximum" for you:** it measures how fast your USB cable really is and never offers a sharpness your cable can't carry.
+- **Window follows your phone:** rotate the phone and the window rotates with it.
+- **Plug and play:** open the app with the phone connected. It asks the phone for permission automatically.
 - Screenshots, back and front camera as sources, or open a single app in its own window.
-- On Windows the app is self-contained: `adb` and the phone-side server are built in, nothing else to install.
+- **iPhone** wireless mirroring through AirPlay.
+- On Windows the app is **self-contained**: `adb` and the phone-side server are built in.
+
+## Download
+Get the latest version from the **[Releases page](https://github.com/mmiskatul/PhoneBridge/releases/latest)**.
+
+| System | App (window) | Command line |
+|---|---|---|
+| **Windows** 10 / 11 (64-bit) | [`phonebridge-app-windows-x64.zip`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-app-windows-x64.zip) | [`phonebridge-windows-x64.zip`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-windows-x64.zip) |
+| **macOS** Apple Silicon (M1, M2, M3, M4) | [`phonebridge-app-macos-arm64.tar.gz`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-app-macos-arm64.tar.gz) | [`phonebridge-macos-arm64.tar.gz`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-macos-arm64.tar.gz) |
+| **macOS** Intel | [`phonebridge-app-macos-x64.tar.gz`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-app-macos-x64.tar.gz) | [`phonebridge-macos-x64.tar.gz`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-macos-x64.tar.gz) |
+| **Linux** x86-64 | [`phonebridge-app-linux-x64.tar.gz`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-app-linux-x64.tar.gz) | [`phonebridge-linux-x64.tar.gz`](https://github.com/mmiskatul/PhoneBridge/releases/latest/download/phonebridge-linux-x64.tar.gz) |
+
+> **Which one do I want?** Most people want the **App**. The **Command line** version is for terminals and scripts, and works differently (see [Command line](#command-line-cli)).
+
+> **Status:** Windows is the most tested system. The macOS and Linux builds are compiled automatically on every change, but have had much less real-world testing. Please [report problems](https://github.com/mmiskatul/PhoneBridge/issues).
 
 ## Install
 
-### Windows (app)
-1. Download the latest Windows zip from the [Releases](../../releases) page (or build it yourself, see below).
-2. Unzip it and run `install.ps1`:
+### Windows
+1. Download **`phonebridge-app-windows-x64.zip`** from the table above.
+2. Right-click the zip, choose **Extract All…**, and open the extracted folder.
+3. Click the address bar of the folder, type `powershell` and press Enter, then run:
    ```powershell
    powershell -ExecutionPolicy Bypass -File install.ps1
    ```
-   This copies PhoneBridge to `%LOCALAPPDATA%\PhoneBridge` and adds **PhoneBridge** to your desktop and Start menu. No administrator rights needed.
+4. Open **PhoneBridge** from the Start menu or the desktop shortcut.
 
-### macOS and Linux (app)
-Download the archive for your system from [Releases](../../releases), extract it and run `phonebridge-app`. On first run the app downloads Android `adb` (about 10 MB) automatically.
+This installs to `%LOCALAPPDATA%\PhoneBridge`. It does **not** need administrator rights.
 
-Linux also needs the web view libraries: `sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0` (Debian/Ubuntu).
+**Good to know**
+- Windows SmartScreen may say "Windows protected your PC", because the app isn't code-signed yet. Click **More info**, then **Run anyway**.
+- Windows 10 needs the free *Microsoft Edge WebView2 Runtime* (Windows 11 already has it): <https://developer.microsoft.com/microsoft-edge/webview2/>
+- Nothing else is needed: `adb` and the phone-side server are inside the app.
 
-### Command line (any system)
-The CLI mirrors with the standard scrcpy window and downloads `adb` and `scrcpy` for you on first run.
+### macOS
+1. Pick the right download: **Apple menu › About This Mac**. If it says *Chip: Apple M…* take the **arm64** file, if it says *Processor: Intel* take the **x64** file.
+2. Double-click the `.tar.gz` to extract it. You get a folder named `phonebridge-app-macos-…`.
+3. macOS blocks apps from unknown developers. Remove the block once by opening **Terminal** and running (adjust the folder name):
+   ```bash
+   cd ~/Downloads/phonebridge-app-macos-arm64
+   xattr -dr com.apple.quarantine .
+   ```
+4. Start the app:
+   ```bash
+   ./phonebridge-app
+   ```
+   Optional: move the folder to `~/Applications` so you can find it again.
 
+On first start the app downloads Android's `adb` tool (about 10 MB) into `~/.phonebridge/tools`. macOS 13 or newer is recommended, because the app uses the system web view's video decoder.
+
+### Linux
+1. Install the libraries the window needs.
+   - **Debian / Ubuntu / Mint:**
+     ```bash
+     sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1
+     ```
+   - **Fedora:**
+     ```bash
+     sudo dnf install webkit2gtk4.1 gtk3 libayatana-appindicator-gtk3
+     ```
+   - **Arch / Manjaro:**
+     ```bash
+     sudo pacman -S webkit2gtk-4.1 gtk3 libayatana-appindicator
+     ```
+2. Download **`phonebridge-app-linux-x64.tar.gz`**, then:
+   ```bash
+   tar -xzf phonebridge-app-linux-x64.tar.gz
+   cd phonebridge-app-linux-x64
+   ./phonebridge-app
+   ```
+3. If your phone is never detected, allow USB access for Android devices (the "udev rules"):
+   ```bash
+   # Debian / Ubuntu
+   sudo apt install android-sdk-platform-tools-common
+   # then unplug and replug the phone
+   ```
+   On other distributions, install the package called `android-udev-rules` or `android-tools`.
+
+On first start the app downloads Android's `adb` tool (about 10 MB) into `~/.phonebridge/tools`.
+
+> **Linux note:** the app's window uses WebKitGTK. Live video relies on the web view's built-in video decoder, which some WebKitGTK versions don't provide. If the mirror window stays black on your system, use the **command line** version below, which uses the standard scrcpy window.
+
+### Command line (CLI)
+The command-line version opens the standard scrcpy window. It downloads `adb` and `scrcpy` for you on the first run and works on every system.
+
+**Option 1. Download:** get `phonebridge-<system>` from the table above, extract it and run `phonebridge`.
+
+**Option 2. Install with Rust** (any system):
 ```bash
-# install Rust first: https://rustup.rs
+# 1. install Rust from https://rustup.rs
+# 2. then:
 git clone https://github.com/mmiskatul/PhoneBridge.git
 cd PhoneBridge
 cargo install --path .        # installs the `phonebridge` command
 phonebridge                   # mirror the connected Android phone
 ```
 
-CLI options:
-
 | Command | What it does |
 |---|---|
-| `phonebridge` | Mirror with automatic quality (native resolution, max refresh rate) |
+| `phonebridge` | Mirror at native resolution and the highest refresh rate |
 | `phonebridge --wifi` | Switch the USB phone to wireless ADB, then unplug |
 | `phonebridge --iphone` | Receive an iPhone over AirPlay (needs UxPlay) |
 | `phonebridge --no-audio` | Screen only |
 | `phonebridge --no-calls` | Turn off the incoming-call alert |
-| `phonebridge -s SERIAL` | Choose a device when several are connected |
+| `phonebridge -s SERIAL` | Pick a device when several are connected |
 | `phonebridge -- --video-bit-rate 40M` | Pass any option through to scrcpy |
 
-## Mirror window controls
-The mirror window is just the phone screen, with no toolbar. When the phone rotates, the window rotates with it.
+## Set up your phone
+Do this once. It takes about a minute.
+
+1. **Turn on Developer options.** Settings › About phone › tap **Build number** 7 times. (On some phones it's under Software information.)
+2. **Turn on USB debugging.** Settings › Developer options › **USB debugging**.
+3. **Plug in the USB cable.** Use a good data cable, not a charge-only one.
+4. When the phone asks **"Allow USB debugging?"**, tick **Always allow from this computer** and tap **Allow**.
+
+PhoneBridge asks the phone for permission by itself as soon as it's plugged in. If you tapped "Deny" by mistake, it asks again every few seconds.
+
+<p align="center">
+  <img src="docs/images/connect.png" alt="Waiting for a phone" width="46%">
+  <img src="docs/images/allow.png" alt="Asking the phone for permission" width="46%">
+</p>
+
+## Using PhoneBridge
+1. Open **PhoneBridge** with the phone connected.
+2. Under **How should it look?** pick one:
+
+   | Choice | Good for | Picture size | Smoothness | Sharpness |
+   |---|---|---|---|---|
+   | **Best picture** (default) | Watching, showing your screen | Your phone's full size | Your phone's best | Your cable's best |
+   | **Balanced** | Everyday use | Full HD | Your phone's best | 24 Mbps |
+   | **Fast response** | Games, typing, quick reactions | Full HD | 60 per second | 12 Mbps |
+   | **Battery saver** | Long sessions | HD | 30 per second | 6 Mbps |
+
+3. Press **Start mirroring**. Your phone opens in its own window.
+
+**More options** lets you change each part yourself:
+
+- **Picture size:** lists the exact sizes for *your* phone, for example `Max · 1440×3200`, `QHD · 1152×2560`, `Full HD · 864×1920`. Smaller is faster.
+- **Smoothness:** how many pictures per second. Your phone's best is shown (for example 120).
+- **Sharpness:** how much detail is sent. **Max** is measured from your real USB cable, so it never promises more than the cable can carry. A faster cable or port allows more.
+- **Phone sound:** plays the phone's audio on the computer.
+
+### The mirror window
+The mirror window is just your phone, nothing else. When you rotate the phone, the window rotates with it: tall for portrait, wide and big for landscape.
+
+<p align="center">
+  <img src="docs/images/mirror_p.png" alt="Mirror window, portrait" width="26%">
+  &nbsp;&nbsp;
+  <img src="docs/images/mirror_l.png" alt="Mirror window, landscape" width="64%">
+</p>
 
 | Action | How |
 |---|---|
-| Tap / drag / scroll | Click, drag, mouse wheel |
-| Back | Right-click, or Esc / Backspace |
-| Home | Middle-click, or the Home key |
-| Recent apps | Ctrl+R |
-| Screenshot | Ctrl+S |
-| Sound on/off | M |
-| Stop mirroring | Close the window |
+| Tap, drag, scroll | Click, drag, mouse wheel |
+| **Back** | Right-click, or **Esc** / **Backspace** |
+| **Home** | Middle-click, or the **Home** key |
+| **Recent apps** | **Ctrl + R** |
+| **Screenshot** | **Ctrl + S** (saved in *Pictures › PhoneBridge*) |
+| Sound on / off | **M** |
+| **Stop mirroring** | Close the window |
 
-## Set up your Android phone (once)
-1. Settings › About phone › tap **Build number** 7 times.
-2. Settings › Developer options › turn on **USB debugging**.
-3. Plug in the USB cable. When the phone asks **Allow USB debugging?**, tick **Always allow from this computer** and tap **Allow**.
+You can also use **More sources** in the main window to show the back or front camera, or to open **one app** (for example Instagram or YouTube) in its own window.
 
-## Set up iPhone
-1. Install UxPlay and, on Windows, Apple Bonjour (it comes with iTunes). Mac: `brew install uxplay`. Linux: `sudo apt install uxplay`.
-2. In PhoneBridge choose **iPhone** and press **Start receiver**.
-3. On the iPhone: Control Center › Screen Mirroring › **PhoneBridge**. Both devices must be on the same Wi-Fi.
+## iPhone
+iPhones don't allow USB debugging, so PhoneBridge uses **AirPlay**: your computer pretends to be an AirPlay screen, and your iPhone mirrors to it over Wi-Fi.
+
+<p align="center"><img src="docs/images/iphone.png" alt="iPhone mode" width="70%"></p>
+
+1. Install the free **[UxPlay](https://github.com/FDH2/UxPlay)** receiver:
+   - **macOS:** `brew install uxplay`
+   - **Linux (Debian / Ubuntu):** `sudo apt install uxplay`
+   - **Windows:** UxPlay has no ready-made Windows download. You need to build it yourself (see its page) and install *Apple Bonjour* (it comes with iTunes).
+2. In PhoneBridge, switch to **iPhone** and press **Start receiver**.
+3. On the iPhone: **Control Center › Screen Mirroring › PhoneBridge**.
+
+Both devices must be on the **same Wi-Fi**. iPhone mirroring is wireless, so it's less sharp than the Android USB connection, and per-app and camera sources are Android only.
+
+## Troubleshooting
+
+| Problem | What to try |
+|---|---|
+| **"No phone connected"** | Use a data cable (not charge-only). Check *USB debugging* is on. On the phone, pull down the notification and set USB mode to **File transfer**. Try another USB port. |
+| **"Tap Allow on your phone"** | Unlock the phone. A box "Allow USB debugging?" should appear. Tick *Always allow* and tap **Allow**. If there's no box, unplug and replug the cable. |
+| **Picture is blocky or soft** | Choose **Best picture**, and in *More options* set *Picture size* to the top entry and *Sharpness* to **Max**. |
+| **Picture is delayed (lag)** | Choose **Fast response**. A faster USB port (blue, USB 3) and a good cable help a lot. |
+| **No sound** | Phone sound needs Android 11 or newer, and the switch must be on *before* you press Start. Click once inside the mirror window (browsers wait for a click before playing sound), and press **M** if it was muted. |
+| **Black window for one app** | Some apps (banking, some video apps) block screen capture on purpose. This can't be changed. |
+| **Window doesn't open (Linux)** | Your WebKitGTK may lack the video decoder. Use the [command line](#command-line-cli) version. |
+| **Phone shows "Unauthorized" again** | Android turns USB permission off after a while unless you ticked *Always allow*. Tick it. |
+| **Max sharpness is lower than I expected** | The number comes from a real speed test of your cable. A faster cable or a USB 3 port raises it. |
+
+Still stuck? [Open an issue](https://github.com/mmiskatul/PhoneBridge/issues) and say your system, phone model, and what you see.
+
+## Update and uninstall
+**Update:** download the newest zip or archive from [Releases](https://github.com/mmiskatul/PhoneBridge/releases/latest) and install again. On Windows, running `install.ps1` replaces the old version. Your settings are kept.
+
+**Uninstall (Windows):** delete the folder `%LOCALAPPDATA%\PhoneBridge`, delete the *PhoneBridge* shortcuts from your desktop and Start menu, and optionally delete `%USERPROFILE%\.phonebridge`.
+
+**Uninstall (macOS / Linux):** delete the app folder and `~/.phonebridge`.
 
 ## Build from source
-Requirements: [Rust](https://rustup.rs). Linux also needs `libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev librsvg2-dev libayatana-appindicator3-dev`.
+You need [Rust](https://rustup.rs). On Linux also install:
+`libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev librsvg2-dev libayatana-appindicator3-dev`.
 
 ```bash
-cargo build --release -p phonebridge-app   # the desktop app  -> target/release/phonebridge-app
-cargo build --release                      # the CLI          -> target/release/phonebridge
+git clone https://github.com/mmiskatul/PhoneBridge.git
+cd PhoneBridge
+cargo build --release -p phonebridge-app    # the app   -> target/release/phonebridge-app
+cargo build --release                       # the CLI   -> target/release/phonebridge
 ```
 
 On Windows, `installer/install.ps1` installs the app you just built.
 
-## Known limits
-- **Phone call audio** cannot be captured by any PC app on Android. PhoneBridge alerts you to incoming calls and opens Phone Link on Windows, so you can answer with your PC headset over Bluetooth.
-- **Your PC microphone cannot be sent into the phone** on a normal (non-rooted) Android phone. Use Bluetooth hands-free (Phone Link) for calls.
-- Recording and the separate scrcpy window need the optional scrcpy download (Tools menu in the CLI).
-- iPhone mirroring is wireless and lower quality than the Android cable connection; per-app and camera sources are Android only.
-- macOS and Linux builds are compiled by CI but have had little testing.
-
-## Project layout
-| Path | Purpose |
+| Folder | Purpose |
 |---|---|
 | `src/` | Core library and the `phonebridge` command-line tool |
-| `src-tauri/` | Desktop app (Tauri, Rust) and the bundled adb / phone server |
-| `ui/` | The app's interface (plain HTML, CSS, JavaScript) |
+| `src-tauri/` | The desktop app (Tauri, Rust) with the bundled `adb` and phone-side server |
+| `ui/` | The app's interface (plain HTML, CSS and JavaScript) |
 | `installer/` | Windows install script |
+| `docs/images/` | Screenshots used in this README |
 | `site/` | Download page for the project website |
 
-## License
-MIT. Bundled third-party components are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+Releases are built automatically by GitHub Actions: pushing a tag like `v0.1.0` builds every system and attaches the files to a release.
+
+## Known limits
+- **Phone call audio** can't be captured by any computer app on Android. PhoneBridge alerts you to incoming calls and opens Phone Link on Windows, so you can answer with your headset over Bluetooth.
+- **Your computer's microphone can't be sent into the phone** on a normal (non-rooted) Android phone.
+- iPhone mirroring is wireless (AirPlay) and needs UxPlay.
+- Recording and the separate scrcpy window are only in the command-line version.
+- macOS and Linux have had little real-world testing so far.
+- The screenshots in this README show the real interface with sample content, not a real phone.
+
+## Credits and license
+MIT licensed, see [LICENSE](LICENSE). PhoneBridge builds on [scrcpy](https://github.com/Genymobile/scrcpy) and Android `adb` (Apache-2.0), and optionally [UxPlay](https://github.com/FDH2/UxPlay). Bundled components are listed in [THIRD_PARTY.md](THIRD_PARTY.md).

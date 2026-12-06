@@ -6,7 +6,7 @@
 
 **Free, open-source phone mirroring for your computer.** Plug in your phone, choose how it should look, press **Start mirroring**, and your phone appears live in its own window that you can click, scroll and control. No account, no subscription, no cloud: everything stays between your phone and your computer.
 
-**Latest version: [v0.1.2](https://github.com/mmiskatul/PhoneBridge/releases/latest)** · [See all versions](#release-history) (v0.1.0, v0.1.1, v0.1.2)
+**Latest version: [v0.1.3](https://github.com/mmiskatul/PhoneBridge/releases/latest)** · [See all versions](#release-history) (v0.1.0, v0.1.1, v0.1.2, v0.1.3)
 
 <p align="center">
   <img src="docs/images/connected.png" alt="PhoneBridge main window" width="760">
@@ -21,7 +21,7 @@
 - [iPhone](#iphone)
 - [Troubleshooting](#troubleshooting)
 - [Update and uninstall](#update-and-uninstall)
-- [Release history](#release-history) (v0.1.0, v0.1.1, v0.1.2)
+- [Release history](#release-history) (v0.1.0, v0.1.1, v0.1.2, v0.1.3)
 - [Build from source](#build-from-source)
 - [Known limits](#known-limits)
 
@@ -270,6 +270,7 @@ Every version, oldest first. Click a version to open or close it. The newest ver
 | [**v0.1.0**](https://github.com/mmiskatul/PhoneBridge/releases/tag/v0.1.0) | 6 Dec 2026 | First release | Portable apps and command-line tool |
 | [**v0.1.1**](https://github.com/mmiskatul/PhoneBridge/releases/tag/v0.1.1) | 6 Dec 2026 | Real installers for every system, one-place layout, app icon | Installers, portable apps, command-line tool |
 | [**v0.1.2**](https://github.com/mmiskatul/PhoneBridge/releases/tag/v0.1.2) | 6 Dec 2026 | The window rotates around its own center | Installers, portable apps, command-line tool |
+| [**v0.1.3**](https://github.com/mmiskatul/PhoneBridge/releases/tag/v0.1.3) | 6 Dec 2026 | Documentation update, same app as v0.1.2 | Installers, portable apps, command-line tool |
 
 <details>
 <summary><b>v0.1.0</b>: first release · 6 Dec 2026</summary>
@@ -305,8 +306,8 @@ Files: [`PhoneBridge-Setup.exe`](https://github.com/mmiskatul/PhoneBridge/releas
 
 </details>
 
-<details open>
-<summary><b>v0.1.2</b> (latest): rotation around the center · 6 Dec 2026</summary>
+<details>
+<summary><b>v0.1.2</b>: rotation around the center · 6 Dec 2026</summary>
 
 A small fix for the mirror window.
 
@@ -315,6 +316,20 @@ A small fix for the mirror window.
 - Includes everything from v0.1.1.
 
 Files: [`PhoneBridge-Setup.exe`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.2/PhoneBridge-Setup.exe) · [`PhoneBridge-macos-arm64.dmg`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.2/PhoneBridge-macos-arm64.dmg) · [`PhoneBridge-macos-x64.dmg`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.2/PhoneBridge-macos-x64.dmg) · [`PhoneBridge-linux-x64.deb`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.2/PhoneBridge-linux-x64.deb) · [`PhoneBridge-linux-x64.rpm`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.2/PhoneBridge-linux-x64.rpm) · [`PhoneBridge-linux-x64.AppImage`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.2/PhoneBridge-linux-x64.AppImage), plus the portable apps and command-line tool.
+
+</details>
+
+<details open>
+<summary><b>v0.1.3</b> (latest): documentation update · 6 Dec 2026</summary>
+
+A documentation release. **The app is the same as v0.1.2**; only the version number changes.
+
+- **Release history in the README:** every version is listed, oldest first, each one collapsible, with direct download links.
+- **Using PhoneBridge in OBS:** a new section that explains how to keep the phone centered when it rotates.
+- **Install steps lead with the installers** for Windows, macOS and Linux, with the first-run warning steps.
+- **Build from source** now shows how to build every installer yourself, and the known limits were updated.
+
+Files: [`PhoneBridge-Setup.exe`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.3/PhoneBridge-Setup.exe) · [`PhoneBridge-macos-arm64.dmg`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.3/PhoneBridge-macos-arm64.dmg) · [`PhoneBridge-macos-x64.dmg`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.3/PhoneBridge-macos-x64.dmg) · [`PhoneBridge-linux-x64.deb`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.3/PhoneBridge-linux-x64.deb) · [`PhoneBridge-linux-x64.rpm`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.3/PhoneBridge-linux-x64.rpm) · [`PhoneBridge-linux-x64.AppImage`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.3/PhoneBridge-linux-x64.AppImage), plus the portable apps and command-line tool.
 
 </details>
 

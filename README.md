@@ -19,6 +19,7 @@
 - [iPhone](#iphone)
 - [Troubleshooting](#troubleshooting)
 - [Update and uninstall](#update-and-uninstall)
+- [Release history](#release-history): [v0.1.0](#v010-first-release) · [v0.1.1](#v011-installers-one-place-layout-app-icon) · [v0.1.2](#v012-rotation-around-the-center)
 - [Build from source](#build-from-source)
 - [Known limits](#known-limits)
 
@@ -258,6 +259,50 @@ Still stuck? [Open an issue](https://github.com/mmiskatul/PhoneBridge/issues) an
 - **Windows:** **Settings › Apps › Installed apps › PhoneBridge › Uninstall**. (Portable install: delete `%LOCALAPPDATA%\PhoneBridge` and the shortcuts.)
 - **macOS:** drag PhoneBridge from Applications to the Bin, and delete `~/.phonebridge`.
 - **Linux:** `sudo apt remove phone-bridge` for the `.deb`, `sudo dnf remove phone-bridge` for the `.rpm`; for the AppImage just delete the file. Optionally delete `~/.phonebridge`.
+
+## Release history
+Every version, oldest first. The newest version is always on the [Releases page](https://github.com/mmiskatul/PhoneBridge/releases/latest). Dates are UTC.
+
+| Version | Date | In short | Files |
+|---|---|---|---|
+| [**v0.1.0**](https://github.com/mmiskatul/PhoneBridge/releases/tag/v0.1.0) | 6 Dec 2026 | First release | Portable apps and command-line tool |
+| [**v0.1.1**](https://github.com/mmiskatul/PhoneBridge/releases/tag/v0.1.1) | 6 Dec 2026 | Real installers for every system, one-place layout, app icon | Installers, portable apps, command-line tool |
+| [**v0.1.2**](https://github.com/mmiskatul/PhoneBridge/releases/tag/v0.1.2) | 6 Dec 2026 | The window rotates around its own center | Installers, portable apps, command-line tool |
+
+### v0.1.0: first release
+The first public version of PhoneBridge.
+
+- **Android mirroring over USB** at the phone's full resolution and refresh rate, in its own window, with phone sound on the computer.
+- **Control from the computer:** click, drag and scroll in the mirror window. The mirror window is just the phone, with no toolbar (right-click Back, middle-click Home, Ctrl+R Recent apps, Ctrl+S Screenshot, M sound), and it follows the phone when it rotates.
+- **Settings in plain words:** Best picture, Balanced, Fast response and Battery saver (opened from pop-ups), plus exact picture sizes for your phone.
+- **Max sharpness from a real speed test of your USB cable**, so it never asks for more than the cable can carry.
+- **Faster and sharper mirroring:** real-time encoder settings, dropping stale frames so you always see the newest picture, and the H.264 High profile for the quality presets.
+- **OBS-style look:** Open Sans font, OBS-like dark colors, a blue highlight, square corners and compact controls, with a summary card for your phone.
+- **Plug and play:** the app asks the phone for permission by itself, then waits for you to press **Start mirroring**.
+- **More sources:** the back or front camera, or one single app in its own window.
+- **iPhone** mirroring over AirPlay (needs UxPlay), and the `phonebridge` command-line tool.
+- On Windows the app is self-contained: `adb` and the phone-side server are built in.
+
+Files: [`phonebridge-app-windows-x64.zip`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.0/phonebridge-app-windows-x64.zip) · [`phonebridge-app-macos-arm64.tar.gz`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.0/phonebridge-app-macos-arm64.tar.gz) · [`phonebridge-app-macos-x64.tar.gz`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.0/phonebridge-app-macos-x64.tar.gz) · [`phonebridge-app-linux-x64.tar.gz`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.0/phonebridge-app-linux-x64.tar.gz), and the command-line tool for each system. There were no installers yet.
+
+### v0.1.1: installers, one-place layout, app icon
+- **Real installers for every system:** `PhoneBridge-Setup.exe` (Windows), a `.dmg` for macOS (Apple Silicon and Intel), and a `.deb`, `.rpm` and `.AppImage` for Linux. Windows help for the SmartScreen and PowerShell warnings was added to this README.
+- **Everything in one place:** **More options** (Picture size, Smoothness, Sharpness) now sits directly under your phone's details in the main window instead of in a pop-up, with **How should it look?** right under the details. The USB cable note was dropped, because the speed is already shown with the phone's details.
+- **Start mirroring** and **Screenshot** share one row.
+- **App icon everywhere:** the real icon (a bold B over a bridge arch) in the app's header and on the taskbar button, and the installer refreshes Windows' icon cache.
+- **First version of rotation around the center:** the mirror window resizes around its own center when the phone rotates.
+- **Removed:** More sources (the cameras and the single-app picker).
+
+Files: [`PhoneBridge-Setup.exe`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.1/PhoneBridge-Setup.exe) · [`PhoneBridge-macos-arm64.dmg`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.1/PhoneBridge-macos-arm64.dmg) · [`PhoneBridge-macos-x64.dmg`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.1/PhoneBridge-macos-x64.dmg) · [`PhoneBridge-linux-x64.deb`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.1/PhoneBridge-linux-x64.deb) · [`PhoneBridge-linux-x64.rpm`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.1/PhoneBridge-linux-x64.rpm) · [`PhoneBridge-linux-x64.AppImage`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.1/PhoneBridge-linux-x64.AppImage), plus the portable apps and command-line tool.
+
+### v0.1.2: rotation around the center
+A small fix for the mirror window.
+
+- **The mirror window now rotates around its own center.** When you rotate the phone, the window grows or shrinks equally on the left and right (and top and bottom) and stays where it was, instead of growing from one side. The resize waits until Windows has finished before re-centering, so it lands exactly in the middle.
+- **A new mirror window opens centered** on the screen.
+- Includes everything from v0.1.1.
+
+Files: [`PhoneBridge-Setup.exe`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.2/PhoneBridge-Setup.exe) · [`PhoneBridge-macos-arm64.dmg`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.2/PhoneBridge-macos-arm64.dmg) · [`PhoneBridge-macos-x64.dmg`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.2/PhoneBridge-macos-x64.dmg) · [`PhoneBridge-linux-x64.deb`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.2/PhoneBridge-linux-x64.deb) · [`PhoneBridge-linux-x64.rpm`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.2/PhoneBridge-linux-x64.rpm) · [`PhoneBridge-linux-x64.AppImage`](https://github.com/mmiskatul/PhoneBridge/releases/download/v0.1.2/PhoneBridge-linux-x64.AppImage), plus the portable apps and command-line tool.
 
 ## Build from source
 You need [Rust](https://rustup.rs). On Linux also install:

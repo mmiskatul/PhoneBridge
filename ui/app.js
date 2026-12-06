@@ -124,39 +124,74 @@ function renderPanel() {
     bindPanel(); return;
   }
   const lives = running().filter((r) => r.live);
-  const maxf = d ? d.max_fps : 60;
+  const maxf = d ? d.max_fps : 60; const mb = maxBitrate(d);
+  const resLbl = ((resOptions(d).find(([v]) => String(v) === String(c.res)) || ['', String(c.res)])[1]).replace('Max · ', '');
+  const fpsLbl = (c.fps === 'max' ? maxf : c.fps) + '/s';
+  const shLbl = Math.min(c.bitrate === 'max' ? mb : Number(c.bitrate), mb) + ' Mbps';
+  const presetName = c.preset === 'custom' ? 'Custom' : (PRESETS[c.preset] || PRESETS.quality).name;
   p.innerHTML = `
-    <div class="sec"><h3>How should it look?</h3><div class="presets">${Object.entries(PRESETS).map(([k, x]) => `<button class="preset ${c.preset === k ? 'sel' : ''}" data-preset="${k}"><b>${x.name}</b><span>${x.desc}</span></button>`).join('')}</div></div>
-    <details><summary>More options</summary><div class="body">
-      <div class="f"><label>Picture size</label><select data-sel="res">${resOptions(d).map(([v, l]) => opt(v, l, c.res)).join('')}</select></div>
-      <div class="f"><label>Smoothness</label><select data-sel="fps">${opt(30, 'Standard · 30 per second', c.fps)}${opt(60, 'Smooth · 60 per second', c.fps)}${opt('max', 'Max · ' + maxf + ' per second', c.fps)}</select></div>
-      <div class="f"><label>Sharpness</label><select data-sel="bitrate">${[[12, 'Standard'], [24, 'Good'], [40, 'High'], [60, 'Very high']].filter(([v]) => v < maxBitrate(d)).map(([v, l]) => opt(v, l + ' · ' + v + ' Mbps', c.bitrate)).join('')}${opt('max', 'Max · ' + maxBitrate(d) + ' Mbps', c.bitrate)}</select></div>
-      <div class="note">${d && d.link_mbps ? 'Your USB cable moves about ' + d.link_mbps + ' Mbps, so the sharpest setting for it is ' + maxBitrate(d) + ' Mbps. A faster cable or port allows more.' : 'Checking your USB speed…'}</div></div></details>
-    <div class="row"><div class="n">Phone sound<span>Play the phone's audio on this PC</span></div>${sw('audio', c.audio)}</div>
+    <div class="devcard"><div class="devname">${d ? esc(d.model) : 'No phone'}</div>
+      <div class="chips2">${d ? `<span>${esc(d.size || '')}</span><span>up to ${d.max_fps} fps</span>${d.link_mbps ? `<span>USB ~${d.link_mbps} Mbps</span>` : ''}` : ''}</div></div>
     <div class="grow"></div>
+    <div class="row"><div class="n">Phone sound<span>Play the phone's audio on this PC</span></div>${sw('audio', c.audio)}</div>
+    <button class="dd" data-pop="preset"><span class="ddl">How should it look?</span><span class="ddv">${esc(presetName)}</span><i class="chev"></i></button>
+    <button class="dd" data-pop="more"><span class="ddl">More options</span><span class="ddv small">${esc(resLbl)} · ${esc(fpsLbl)} · ${esc(shLbl)}</span><i class="chev"></i></button>
     ${lives.length ? `<div class="chips">${lives.map((r) => `<span class="chip">${esc(r.label)}<button data-stop="${r.id}">Stop</button></span>`).join('')}</div>` : ''}
     ${runningBy('Screen') ? '<button class="btn stop" id="stopall">Stop mirroring</button>' : `<button class="btn go" id="go" ${d ? '' : 'disabled'}>Start mirroring</button>`}
     <button class="btn" id="shot" ${d ? '' : 'disabled'}>Take screenshot</button>
-    <details><summary>More sources</summary><div class="body">
-      <button class="btn" data-src="camera_back:Back camera" ${d ? '' : 'disabled'}>Back camera</button>
-      <button class="btn" data-src="camera_front:Front camera" ${d ? '' : 'disabled'}>Front camera</button>
-      <button class="btn" id="addapp" ${d ? '' : 'disabled'}>Open a single app…</button></div></details>`;
+    <button class="dd flat" data-pop="sources" ${d ? '' : 'disabled'}><span class="ddv">More sources</span><i class="chev"></i></button>`;
   bindPanel();
+}
+
+/* ---------- pop-ups: open above their button, in front of everything ---------- */
+let pop = null;
+function closePop() { if (pop) { pop.el.remove(); pop = null; } }
+const POPS = {
+  preset: () => `<div class="pop-title">How should it look?</div>` + Object.entries(PRESETS).map(([k, x]) =>
+    `<button class="pitem ${S.cfg.preset === k ? 'sel' : ''}" data-pk="${k}"><span><b>${x.name}</b><small>${x.desc}</small></span><i class="tick"></i></button>`).join(''),
+  more: () => {
+    const d = dev(), c = S.cfg, maxf = d ? d.max_fps : 60, mb = maxBitrate(d);
+    return `<div class="pop-title">More options</div>
+      <div class="pgrp"><div class="plab">Picture size<small>Smaller is faster</small></div><select data-sel="res">${resOptions(d).map(([v, l]) => opt(v, l, c.res)).join('')}</select></div>
+      <div class="pgrp"><div class="plab">Smoothness<small>Pictures per second</small></div><select data-sel="fps">${opt(30, 'Standard · 30', c.fps)}${opt(60, 'Smooth · 60', c.fps)}${opt('max', 'Max · ' + maxf, c.fps)}</select></div>
+      <div class="pgrp"><div class="plab">Sharpness<small>How much detail is sent</small></div><select data-sel="bitrate">${[[12, 'Standard'], [24, 'Good'], [40, 'High'], [60, 'Very high']].filter(([v]) => v < mb).map(([v, l]) => opt(v, l + ' · ' + v + ' Mbps', c.bitrate)).join('')}${opt('max', 'Max · ' + mb + ' Mbps', c.bitrate)}</select></div>
+      <div class="pnote">${d && d.link_mbps ? 'Your USB cable moves about ' + d.link_mbps + ' Mbps, so the sharpest setting for it is ' + mb + ' Mbps. A faster cable or port allows more.' : 'Checking your USB speed…'}</div>`;
+  },
+  sources: () => `<div class="pop-title">More sources</div>
+    <button class="pitem" data-src="camera_back:Back camera"><span><b>Back camera</b><small>Use the rear camera as a webcam</small></span></button>
+    <button class="pitem" data-src="camera_front:Front camera"><span><b>Front camera</b><small>Use the selfie camera as a webcam</small></span></button>
+    <button class="pitem" id="addapp"><span><b>Open a single app…</b><small>Show just one app in its own window</small></span></button>`,
+};
+function openPop(key, anchor) {
+  if (pop && pop.key === key) { closePop(); return; }
+  closePop();
+  const el = document.createElement('div'); el.className = 'popover'; el.innerHTML = POPS[key](); document.body.appendChild(el);
+  const r = anchor.getBoundingClientRect();
+  el.style.left = r.left + 'px'; el.style.width = r.width + 'px';
+  el.style.bottom = (innerHeight - r.top + 8) + 'px'; el.style.maxHeight = Math.max(180, r.top - 20) + 'px';
+  pop = { el, key };
+  el.querySelectorAll('[data-pk]').forEach((b) => (b.onclick = () => { closePop(); applyPreset(b.dataset.pk); }));
+  el.querySelectorAll('[data-src]').forEach((b) => (b.onclick = () => { closePop(); const [k, l] = b.dataset.src.split(':'); startLive(k, l); }));
+  const add = el.querySelector('#addapp'); if (add) add.onclick = () => { closePop(); openAddApp(); };
+  el.querySelectorAll('[data-sel]').forEach((e) => (e.onchange = () => onSelChange(e)));
+}
+document.addEventListener('mousedown', (e) => { if (pop && !pop.el.contains(e.target) && !e.target.closest('[data-pop]')) closePop(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closePop(); });
+addEventListener('resize', closePop);
+function onSelChange(e) {
+  const k = e.dataset.sel, v = e.value;
+  S.cfg[k] = ['ipH', 'ipF'].includes(k) || ((k === 'fps' || k === 'bitrate') && v !== 'max') ? Number(v) : v;
+  if (['res', 'fps', 'bitrate'].includes(k)) S.cfg.preset = 'custom';
+  save(); renderPanel();
 }
 function bindPanel() {
   const p = $('#panel'); const one = (id, fn) => { const e = document.getElementById(id); if (e) e.onclick = fn; };
-  p.querySelectorAll('[data-preset]').forEach((b) => (b.onclick = () => applyPreset(b.dataset.preset)));
+  p.querySelectorAll('[data-pop]').forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openPop(b.dataset.pop, b); }));
   p.querySelectorAll('[data-stop]').forEach((b) => (b.onclick = () => stop(Number(b.dataset.stop))));
-  p.querySelectorAll('[data-src]').forEach((b) => (b.onclick = () => { const [k, l] = b.dataset.src.split(':'); startLive(k, l); }));
-  p.querySelectorAll('[data-sel]').forEach((e) => (e.onchange = () => {
-    const k = e.dataset.sel, v = e.value; S.cfg[k] = ['ipH', 'ipF'].includes(k) || ((k === 'fps' || k === 'bitrate') && v !== 'max') ? Number(v) : v;
-    if (['res', 'fps', 'bitrate'].includes(k)) S.cfg.preset = 'custom'; save(); renderPanel();
-  }));
-  p.querySelectorAll('[data-sw]').forEach((e) => (e.onchange = async () => {
-    S.cfg[e.dataset.sw] = e.checked; save();
-  }));
+  p.querySelectorAll('[data-sel]').forEach((e) => (e.onchange = () => onSelChange(e)));
+  p.querySelectorAll('[data-sw]').forEach((e) => (e.onchange = async () => { S.cfg[e.dataset.sw] = e.checked; save(); }));
   one('go', () => startLive('screen', 'Screen')); one('stopall', stopAll); one('shot', shot);
-  one('ipstart', () => iphone(true)); one('ipstop', () => iphone(false)); one('addapp', openAddApp);
+  one('ipstart', () => iphone(true)); one('ipstop', () => iphone(false));
 }
 async function openAddApp() {
   if (!dev()) return;
@@ -198,6 +233,3 @@ refresh(true);
 setInterval(refresh, 2500);
 setInterval(() => { if (dev() && S.mode === 'android' && !isLive() && document.hasFocus() && !document.querySelector('#modal-root .overlay')) loadPreview(); }, 15000);
 
-/* Scale the whole UI up when the window is larger so text stays comfortable. */
-function fit() { document.body.style.zoom = String(Math.min(1.5, Math.max(1, Math.min(innerWidth / 1100, innerHeight / 720)))); }
-addEventListener('resize', fit); fit();

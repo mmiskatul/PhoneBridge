@@ -4,7 +4,7 @@ Free, open-source phone mirroring for Windows, macOS and Linux. Plug in your pho
 
 - **Android:** over a USB cable. Native resolution up to your phone's refresh rate (for example 1440×3200 at 120 fps). Phone sound plays on your PC. Click, drag and scroll in the mirror window to use the phone.
 - **iPhone:** wireless through AirPlay (needs the free [UxPlay](https://github.com/FDH2/UxPlay) receiver).
-- **Plug and play:** open the app with the phone connected. It asks the phone for permission, and mirroring starts as soon as you tap **Allow**.
+- **Plug and play:** open the app with the phone connected. It asks the phone for permission. Tap **Allow**, choose how it should look (Best picture, Balanced, Fast response or Battery saver) and press **Start mirroring**.
 - Screenshots, back and front camera as sources, or open a single app in its own window.
 - On Windows the app is self-contained: `adb` and the phone-side server are built in, nothing else to install.
 

@@ -1,0 +1,17 @@
+[package]
+name = "phonebridge-app"
+version = "0.4.0"
+edition = "2021"
+description = "PhoneBridge desktop app (Tauri)"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+phonebridge = { path = ".." }
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]

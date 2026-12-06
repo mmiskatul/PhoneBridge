@@ -143,8 +143,7 @@ function renderPanel() {
     <div class="btnrow">
       ${runningBy('Screen') ? '<button class="btn stop" id="stopall">Stop mirroring</button>' : `<button class="btn go" id="go" ${d ? '' : 'disabled'}>Start mirroring</button>`}
       <button class="btn" id="shot" ${d ? '' : 'disabled'} title="Take a screenshot of the phone">Screenshot</button>
-    </div>
-    <button class="dd flat" data-pop="sources" ${d ? '' : 'disabled'}><span class="ddv">More sources</span><i class="chev"></i></button>`;
+    </div>`;
   bindPanel();
 }
 
@@ -154,10 +153,6 @@ function closePop() { if (pop) { pop.el.remove(); pop = null; } }
 const POPS = {
   preset: () => `<div class="pop-title">How should it look?</div>` + Object.entries(PRESETS).map(([k, x]) =>
     `<button class="pitem ${S.cfg.preset === k ? 'sel' : ''}" data-pk="${k}"><span><b>${x.name}</b><small>${x.desc}</small></span><i class="tick"></i></button>`).join(''),
-  sources: () => `<div class="pop-title">More sources</div>
-    <button class="pitem" data-src="camera_back:Back camera"><span><b>Back camera</b><small>Use the rear camera as a webcam</small></span></button>
-    <button class="pitem" data-src="camera_front:Front camera"><span><b>Front camera</b><small>Use the selfie camera as a webcam</small></span></button>
-    <button class="pitem" id="addapp"><span><b>Open a single app…</b><small>Show just one app in its own window</small></span></button>`,
 };
 function openPop(key, anchor) {
   if (pop && pop.key === key) { closePop(); return; }
@@ -169,8 +164,6 @@ function openPop(key, anchor) {
   else { el.style.bottom = (innerHeight - r.top + 6) + 'px'; el.style.maxHeight = Math.max(180, r.top - 20) + 'px'; }                                      // near the bottom: open upward
   pop = { el, key };
   el.querySelectorAll('[data-pk]').forEach((b) => (b.onclick = () => { closePop(); applyPreset(b.dataset.pk); }));
-  el.querySelectorAll('[data-src]').forEach((b) => (b.onclick = () => { closePop(); const [k, l] = b.dataset.src.split(':'); startLive(k, l); }));
-  const add = el.querySelector('#addapp'); if (add) add.onclick = () => { closePop(); openAddApp(); };
   el.querySelectorAll('[data-sel]').forEach((e) => (e.onchange = () => onSelChange(e)));
 }
 document.addEventListener('mousedown', (e) => { if (pop && !pop.el.contains(e.target) && !e.target.closest('[data-pop]')) closePop(); });
@@ -191,23 +184,6 @@ function bindPanel() {
   one('go', () => startLive('screen', 'Screen')); one('stopall', stopAll); one('shot', shot);
   one('ipstart', () => iphone(true)); one('ipstop', () => iphone(false));
 }
-async function openAddApp() {
-  if (!dev()) return;
-  const root = $('#modal-root');
-  root.innerHTML = `<div class="overlay" id="ov"><div class="modal"><div class="mt">Open a single app<button id="mx">✕</button></div><div class="mb"><div id="appbox">Loading apps from your phone…</div></div></div></div>`;
-  const close = () => (root.innerHTML = ''); $('#mx').onclick = close; $('#ov').onclick = (e) => { if (e.target.id === 'ov') close(); };
-  if (!S.apps) S.apps = (await run(() => invoke('list_apps', { serial: dev().serial }))) || [];
-  const box = $('#appbox'); if (!box) return;
-  box.innerHTML = `<input class="search" id="q" placeholder="Search ${S.apps.length} apps" value="${esc(S.filter)}"><div id="apps"></div>`;
-  const draw = () => {
-    const f = S.filter.toLowerCase();
-    $('#apps').innerHTML = S.apps.filter((a) => !f || a.name.toLowerCase().includes(f) || a.package.toLowerCase().includes(f)).slice(0, 150)
-      .map((a) => `<div class="approw" data-pk="${esc(a.package)}" data-nm="${esc(a.name)}">${esc(a.name)}<small>${esc(a.package)}</small></div>`).join('') || '<div class="note">No apps match.</div>';
-    document.querySelectorAll('.approw').forEach((r) => (r.onclick = () => { close(); startLive('app:' + r.dataset.pk, r.dataset.nm); }));
-  };
-  $('#q').oninput = (e) => { S.filter = e.target.value; draw(); }; draw();
-}
-
 /* ---------- render + polling ---------- */
 function render() { renderTop(); renderStage(); renderPanel(); const t = $('#to-iphone'); if (t) t.onclick = () => { S.mode = 'iphone'; S.manualMode = true; render(); }; }
 let busy = false, lastSerial = null, lastKey = '', wasLive = false;

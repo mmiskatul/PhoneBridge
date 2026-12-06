@@ -8,7 +8,7 @@
 html, body { height: 100%; margin: 0; }
 body { font: 14px/1.5 "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); overflow: hidden; user-select: none; -webkit-font-smoothing: antialiased; }
 button, select { font: inherit; color: inherit; }
-#app { display: grid; grid-template-columns: 1fr 340px; grid-template-rows: 64px 1fr; height: 100vh; }
+#app { display: grid; grid-template-columns: 1fr 370px; grid-template-rows: 64px 1fr; height: 100vh; }
 
 /* header */
 #top { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; padding: 0 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
@@ -69,9 +69,9 @@ details[open] { padding-bottom: 14px; }
 details summary { cursor: pointer; color: var(--mute); font-weight: 600; list-style-position: inside; }
 details summary:hover { color: var(--text); }
 details .body { padding-top: 10px; display: grid; gap: 10px; }
-.f { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 8px; }
+.f { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 8px; }
 .f label { color: var(--mute); font-size: 13px; }
-select { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; width: 100%; outline: none; }
+select { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; width: 100%; min-width: 0; outline: none; text-overflow: ellipsis; }
 select:focus { border-color: var(--line2); }
 input[type=range] { width: 100%; accent-color: #fff; }
 .btn { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; transition: .15s; }

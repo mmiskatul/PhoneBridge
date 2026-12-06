@@ -31,7 +31,7 @@ function maxBitrate(d) { return d && d.link_mbps ? Math.max(6, Math.min(100, Mat
 function resOptions(d) {
   const [w, h] = sizeOf(d); const long = Math.max(w, h), short = Math.min(w, h); const land = w > h;
   const dims = (target) => { const s = Math.round(((short * target) / long) / 2) * 2; return land ? target + '×' + s : s + '×' + target; };
-  const opts = [['native', `Full size · ${land ? long + '×' + short : short + '×' + long} (max)`]];
+  const opts = [['native', `Max · ${land ? long + '×' + short : short + '×' + long}`]];
   for (const [t, name] of [[2560, 'QHD'], [1920, 'Full HD'], [1600, 'HD+'], [1280, 'HD'], [960, 'Low']]) if (t < long) opts.push([String(t), `${name} · ${dims(t)}`]);
   return opts;
 }
@@ -129,7 +129,7 @@ function renderPanel() {
     <div class="sec"><h3>How should it look?</h3><div class="presets">${Object.entries(PRESETS).map(([k, x]) => `<button class="preset ${c.preset === k ? 'sel' : ''}" data-preset="${k}"><b>${x.name}</b><span>${x.desc}</span></button>`).join('')}</div></div>
     <details><summary>More options</summary><div class="body">
       <div class="f"><label>Picture size</label><select data-sel="res">${resOptions(d).map(([v, l]) => opt(v, l, c.res)).join('')}</select></div>
-      <div class="f"><label>Smoothness</label><select data-sel="fps">${opt(30, 'Standard (30 per second)', c.fps)}${opt(60, 'Smooth (60 per second)', c.fps)}${opt('max', "Max (your phone's best: " + maxf + ')', c.fps)}</select></div>
+      <div class="f"><label>Smoothness</label><select data-sel="fps">${opt(30, 'Standard · 30 per second', c.fps)}${opt(60, 'Smooth · 60 per second', c.fps)}${opt('max', 'Max · ' + maxf + ' per second', c.fps)}</select></div>
       <div class="f"><label>Sharpness</label><select data-sel="bitrate">${[[12, 'Standard'], [24, 'Good'], [40, 'High'], [60, 'Very high']].filter(([v]) => v < maxBitrate(d)).map(([v, l]) => opt(v, l + ' · ' + v + ' Mbps', c.bitrate)).join('')}${opt('max', 'Max · ' + maxBitrate(d) + ' Mbps', c.bitrate)}</select></div>
       <div class="note">${d && d.link_mbps ? 'Your USB cable moves about ' + d.link_mbps + ' Mbps, so the sharpest setting for it is ' + maxBitrate(d) + ' Mbps. A faster cable or port allows more.' : 'Checking your USB speed…'}</div></div></details>
     <div class="row"><div class="n">Phone sound<span>Play the phone's audio on this PC</span></div>${sw('audio', c.audio)}</div>

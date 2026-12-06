@@ -112,6 +112,42 @@ jobs:
         with:
           name: phonebridge-setup-windows-x64
           path: dist/PhoneBridge-Setup.exe
+      - uses: actions/setup-node@v4
+        if: runner.os != 'Windows'
+        with:
+          node-version: 20
+      - name: Build Linux installers (.deb and .rpm)
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        run: |
+          npm install -g @tauri-apps/cli@2
+          tauri build --bundles deb,rpm
+          cp target/release/bundle/deb/*.deb dist/PhoneBridge-linux-x64.deb
+          cp target/release/bundle/rpm/*.rpm dist/PhoneBridge-linux-x64.rpm
+      - name: Build Linux AppImage
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+          NO_STRIP: "true"
+        run: |
+          tauri build --bundles appimage
+          cp target/release/bundle/appimage/*.AppImage dist/PhoneBridge-linux-x64.AppImage
+      - name: Build macOS disk image (.dmg)
+        if: runner.os == 'macOS'
+        continue-on-error: true
+        run: |
+          npm install -g @tauri-apps/cli@2
+          tauri build --bundles dmg
+          cp target/release/bundle/dmg/*.dmg dist/PhoneBridge-${{ matrix.name }}.dmg
+      - name: Upload installers (Linux and macOS)
+        if: runner.os != 'Windows'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: phonebridge-installer-${{ matrix.name }}
+          path: dist/PhoneBridge-${{ matrix.name }}.*
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: phonebridge-app-${{ matrix.name }}

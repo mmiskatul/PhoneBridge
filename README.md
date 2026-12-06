@@ -7,7 +7,7 @@
 **Free, open-source phone mirroring for your computer.** Plug in your phone, choose how it should look, press **Start mirroring**, and your phone appears live in its own window that you can click, scroll and control. No account, no subscription, no cloud: everything stays between your phone and your computer.
 
 <p align="center">
-  <img src="docs/images/more_pop.png" alt="PhoneBridge main window with the More options pop-up" width="760">
+  <img src="docs/images/connected.png" alt="PhoneBridge main window" width="760">
 </p>
 
 ## Contents
@@ -168,7 +168,7 @@ PhoneBridge asks the phone for permission by itself as soon as it's plugged in. 
 
 <p align="center"><img src="docs/images/preset_pop.png" alt="Choosing how it should look" width="70%"></p>
 
-**More options** (also a pop-up above its button) lets you change each part yourself:
+**More options** sits right under your phone's details, so everything is visible at once. It lets you change each part yourself:
 
 - **Picture size:** lists the exact sizes for *your* phone, for example `Max · 1440×3200`, `QHD · 1152×2560`, `Full HD · 864×1920`. Smaller is faster.
 - **Smoothness:** how many pictures per second. Your phone's best is shown (for example 120).

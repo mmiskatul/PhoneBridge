@@ -4,9 +4,9 @@ const { invoke } = window.__TAURI__.core;
 const DEFAULTS = { preset: 'quality', res: 'native', fps: 'max', bitrate: 'max', audio: true, calls: true, ipH: 1080, ipF: 60 };
 const PRESETS = {
   quality:  { name: 'Best picture',  desc: 'Sharpest and smoothest',       res: 'native', fps: 'max', bitrate: 'max' },
-  balanced: { name: 'Balanced',      desc: 'Good picture, runs smoothly',   res: '1080',   fps: 'max', bitrate: 24 },
-  gaming:   { name: 'Fast response', desc: 'Quickest. For games and typing', res: '1080',  fps: 60,    bitrate: 12 },
-  battery:  { name: 'Battery saver', desc: 'Light on your phone',           res: '720',    fps: 30,    bitrate: 6 },
+  balanced: { name: 'Balanced',      desc: 'Good picture, runs smoothly',   res: '1920',   fps: 'max', bitrate: 24 },
+  gaming:   { name: 'Fast response', desc: 'Quickest. For games and typing', res: '1920',  fps: 60,    bitrate: 12 },
+  battery:  { name: 'Battery saver', desc: 'Light on your phone',           res: '1280',    fps: 30,    bitrate: 6 },
 };
 const S = {
   st: null, mode: 'android', preview: null, snapDims: '', previewing: false, apps: null, filter: '', downloading: false,
@@ -25,9 +25,19 @@ function toast(msg, err = false, action) {
   if (action) { const a = document.createElement('a'); a.textContent = action.label; a.onclick = action.fn; t.appendChild(a); }
   $('#toasts').appendChild(t); setTimeout(() => t.remove(), err ? 7000 : 4500);
 }
+/* What this phone and cable can really do */
+function sizeOf(d) { const m = d && d.size && /(\d+)x(\d+)/.exec(d.size); return m ? [Number(m[1]), Number(m[2])] : [1080, 2400]; }
+function maxBitrate(d) { return d && d.link_mbps ? Math.max(6, Math.min(100, Math.floor((d.link_mbps * 0.6) / 5) * 5)) : 100; }
+function resOptions(d) {
+  const [w, h] = sizeOf(d); const long = Math.max(w, h), short = Math.min(w, h); const land = w > h;
+  const dims = (target) => { const s = Math.round(((short * target) / long) / 2) * 2; return land ? target + '×' + s : s + '×' + target; };
+  const opts = [['native', `Full size · ${land ? long + '×' + short : short + '×' + long} (max)`]];
+  for (const [t, name] of [[2560, 'QHD'], [1920, 'Full HD'], [1600, 'HD+'], [1280, 'HD'], [960, 'Low']]) if (t < long) opts.push([String(t), `${name} · ${dims(t)}`]);
+  return opts;
+}
 function settings() {
   const c = S.cfg;
-  return { res: c.res, fps: c.fps === 'max' ? null : Number(c.fps), bitrate: c.bitrate === 'max' ? 100 : Number(c.bitrate), audio: !!c.audio, record: false };
+  return { res: c.res, fps: c.fps === 'max' ? null : Number(c.fps), bitrate: Math.min(c.bitrate === 'max' ? 100 : Number(c.bitrate), maxBitrate(dev())), audio: !!c.audio, record: false };
 }
 const opt = (v, l, cur) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${l}</option>`;
 
@@ -118,9 +128,10 @@ function renderPanel() {
   p.innerHTML = `
     <div class="sec"><h3>How should it look?</h3><div class="presets">${Object.entries(PRESETS).map(([k, x]) => `<button class="preset ${c.preset === k ? 'sel' : ''}" data-preset="${k}"><b>${x.name}</b><span>${x.desc}</span></button>`).join('')}</div></div>
     <details><summary>More options</summary><div class="body">
-      <div class="f"><label>Picture size</label><select data-sel="res">${opt('1080', 'Full HD (1080p)', c.res)}${opt('720', 'HD (720p)', c.res)}${opt('native', "Max (your phone's best)", c.res)}</select></div>
+      <div class="f"><label>Picture size</label><select data-sel="res">${resOptions(d).map(([v, l]) => opt(v, l, c.res)).join('')}</select></div>
       <div class="f"><label>Smoothness</label><select data-sel="fps">${opt(30, 'Standard (30 per second)', c.fps)}${opt(60, 'Smooth (60 per second)', c.fps)}${opt('max', "Max (your phone's best: " + maxf + ')', c.fps)}</select></div>
-      <div class="f"><label>Sharpness</label><select data-sel="bitrate">${opt(12, 'Standard', c.bitrate)}${opt(24, 'Good', c.bitrate)}${opt(40, 'High', c.bitrate)}${opt(60, 'Very high', c.bitrate)}${opt('max', "Max (your phone's best)", c.bitrate)}</select></div></div></details>
+      <div class="f"><label>Sharpness</label><select data-sel="bitrate">${[[12, 'Standard'], [24, 'Good'], [40, 'High'], [60, 'Very high']].filter(([v]) => v < maxBitrate(d)).map(([v, l]) => opt(v, l + ' · ' + v + ' Mbps', c.bitrate)).join('')}${opt('max', 'Max · ' + maxBitrate(d) + ' Mbps', c.bitrate)}</select></div>
+      <div class="note">${d && d.link_mbps ? 'Your USB cable moves about ' + d.link_mbps + ' Mbps, so the sharpest setting for it is ' + maxBitrate(d) + ' Mbps. A faster cable or port allows more.' : 'Checking your USB speed…'}</div></div></details>
     <div class="row"><div class="n">Phone sound<span>Play the phone's audio on this PC</span></div>${sw('audio', c.audio)}</div>
     <div class="grow"></div>
     ${lives.length ? `<div class="chips">${lives.map((r) => `<span class="chip">${esc(r.label)}<button data-stop="${r.id}">Stop</button></span>`).join('')}</div>` : ''}

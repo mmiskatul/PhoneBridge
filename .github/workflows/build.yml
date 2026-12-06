@@ -96,6 +96,22 @@ jobs:
           else
             cd dist && tar -czf phonebridge-app-${{ matrix.name }}.tar.gz phonebridge-app-${{ matrix.name }}
           fi
+      - name: Build Windows installer (PhoneBridge-Setup.exe)
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $v = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$v" installer\PhoneBridge.iss
+          Get-Item dist\PhoneBridge-Setup.exe
+      - name: Upload Windows installer
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: phonebridge-setup-windows-x64
+          path: dist/PhoneBridge-Setup.exe
       - uses: actions/upload-artifact@v4
         with:
           name: phonebridge-app-${{ matrix.name }}

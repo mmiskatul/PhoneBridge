@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhoneBridge – Free phone screen mirroring and capture</title>
+<meta name="description" content="Free, open-source phone mirroring for Windows, macOS and Linux. High resolution, high frame rate, phone audio, per-app windows. Android and iPhone.">
+<style>
+  :root { --bg:#0e1116; --card:#171b22; --line:#2a303a; --text:#e8ecf1; --mute:#9aa4b2; --accent:#4cc2ff; --ok:#3ddc97; --soon:#f5b84c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width:980px; margin:0 auto; padding:0 20px; }
+  header { padding:72px 0 40px; text-align:center; }
+  h1 { font-size:clamp(2.2rem,6vw,3.4rem); margin:0 0 12px; letter-spacing:-.02em; }
+  h1 span { color:var(--accent); }
+  .lead { color:var(--mute); max-width:640px; margin:0 auto 24px; font-size:1.1rem; }
+  .pills { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+  .pill { border:1px solid var(--line); border-radius:999px; padding:4px 12px; font-size:.85rem; color:var(--mute); }
+  h2 { font-size:1.5rem; margin:56px 0 16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; display:flex; flex-direction:column; gap:10px; }
+  .card h3 { margin:0; font-size:1.15rem; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .tag { font-size:.72rem; padding:2px 8px; border-radius:999px; border:1px solid currentColor; }
+  .ok { color:var(--ok); } .soon { color:var(--soon); }
+  .card p { margin:0; color:var(--mute); font-size:.95rem; }
+  .btn { display:inline-block; margin-top:auto; text-align:center; padding:10px 14px; border-radius:10px; background:var(--accent); color:#04141f; font-weight:600; text-decoration:none; }
+  .btn.off { background:transparent; border:1px solid var(--line); color:var(--mute); pointer-events:none; }
+  code, pre { background:#0b0e13; border:1px solid var(--line); border-radius:8px; font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace; }
+  code { padding:1px 6px; } pre { padding:12px 14px; overflow:auto; margin:8px 0 0; }
+  ol { padding-left:20px; color:var(--mute); } ol li { margin:6px 0; } ol b { color:var(--text); }
+  table { width:100%; border-collapse:collapse; font-size:.95rem; }
+  th,td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mute); font-weight:600; }
+  footer { margin:64px 0 40px; color:var(--mute); font-size:.9rem; text-align:center; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Phone<span>Bridge</span></h1>
+    <p class="lead">Free, open-source phone mirroring for your PC. Plug in, allow, and see your phone in high resolution with its audio. No subscription, no account, no cloud.</p>
+    <div class="pills"><span class="pill">Windows</span><span class="pill">macOS</span><span class="pill">Linux</span><span class="pill">Android phones</span><span class="pill">iPhone</span><span class="pill">Huawei (HarmonyOS 2–4)</span><span class="pill">Open source</span></div>
+  </header>
+
+  <h2>Download for your computer</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Windows <span class="tag ok">Available</span></h3>
+      <p>Windows 10 / 11, 64-bit. Includes the app window (<code>phonebridge-gui.exe</code>) and the command-line tool.</p>
+      <a class="btn" href="downloads/phonebridge-windows-x64.zip" download>Download (.zip)</a>
+    </div>
+    <div class="card">
+      <h3>Linux <span class="tag soon">Coming soon</span></h3>
+      <p>x86-64 AppImage / tar.gz. Built from the same source; Linux testing is in progress.</p>
+      <a class="btn off" href="#">Not released yet</a>
+    </div>
+    <div class="card">
+      <h3>macOS <span class="tag soon">Coming soon</span></h3>
+      <p>Apple Silicon and Intel. Built from the same source.</p>
+      <a class="btn off" href="#">Not released yet</a>
+    </div>
+  </div>
+
+  <h2>Connect your phone</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Android <span class="tag ok">Cable</span></h3>
+      <p>Best quality. Native resolution, up to your phone's refresh rate (120 fps on supported phones), with phone audio (Android 11+).</p>
+      <ol>
+        <li>Settings › About phone › tap <b>Build number</b> 7 times.</li>
+        <li>Developer options › turn on <b>USB debugging</b>.</li>
+        <li>Plug in USB and tap <b>Allow</b> on the phone.</li>
+        <li>Open PhoneBridge. It finds the phone automatically.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>iPhone <span class="tag soon">AirPlay, beta</span></h3>
+      <p>Wireless screen mirroring through AirPlay. Needs the free UxPlay receiver on the computer, and both devices on the same Wi-Fi.</p>
+      <ol>
+        <li>Install UxPlay (<code>brew install uxplay</code> / <code>apt install uxplay</code> / Windows installer from the UxPlay releases page; Windows also needs Apple Bonjour).</li>
+        <li>Click <b>+ iPhone (AirPlay)</b> in PhoneBridge.</li>
+        <li>iPhone: Control Center › Screen Mirroring › <b>PhoneBridge</b>.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h2>Huawei phones</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>HarmonyOS 2 – 4 <span class="tag ok">Works as Android</span></h3>
+      <p>These Huawei versions are Android-based. Turn on USB debugging (Settings › System › Developer options) and connect like any Android phone. Phone audio and per-app windows depend on the underlying Android version.</p>
+    </div>
+    <div class="card">
+      <h3>HarmonyOS NEXT <span class="tag soon">Planned</span></h3>
+      <p>Newer Huawei phones no longer run Android and do not use ADB. They use Huawei's own tool (HDC). Support needs separate work and testing on a real device, so it is not included yet.</p>
+    </div>
+  </div>
+
+  <h2>Features and honest limits</h2>
+  <table>
+    <tr><th>Feature</th><th>Android</th><th>iPhone</th></tr>
+    <tr><td>High resolution and frame rate</td><td>Yes, native up to max refresh rate</td><td>Up to 1080p at 60 fps (wireless)</td></tr>
+    <tr><td>Phone audio on PC</td><td>Yes (Android 11+)</td><td>Yes</td></tr>
+    <tr><td>Pick a single app (Instagram, YouTube, email…)</td><td>Yes, each app in its own window</td><td>No (Apple does not allow it)</td></tr>
+    <tr><td>Phone cameras as sources</td><td>Yes (Android 12+)</td><td>No</td></tr>
+    <tr><td>Use in OBS</td><td>Window capture per source</td><td>Window capture</td></tr>
+    <tr><td>Phone calls with your PC headset</td><td>Via Phone Link / Bluetooth hands-free; call audio cannot be captured directly</td><td>Not supported</td></tr>
+  </table>
+  <p style="color:var(--mute);font-size:.9rem">Some apps (banking, some streaming apps) block screen capture and will show black. That is the app's own protection.</p>
+
+  <h2>Command line</h2>
+  <pre>phonebridge            # mirror the phone with auto quality
+phonebridge --wifi     # switch to wireless Android
+phonebridge --iphone   # receive an iPhone over AirPlay
+phonebridge -- --video-bit-rate 40M   # pass options to scrcpy</pre>
+
+  <h2>Open source</h2>
+  <p style="color:var(--mute)">PhoneBridge is free and open source, built in Rust on top of <a href="https://github.com/Genymobile/scrcpy">scrcpy</a> (Apache-2.0) and <a href="https://github.com/FDH2/UxPlay">UxPlay</a>. Source link will be added here when the repository is public.</p>
+
+  <footer>© PhoneBridge · <a href="https://mishkatulmasabi.com">mishkatulmasabi.com</a></footer>
+</div>
+</body>
+</html>

@@ -47,4 +47,4 @@ Name: "{autodesktop}\PhoneBridge"; Filename: "{app}\PhoneBridge.exe"; IconFilena
 Filename: "{app}\PhoneBridge.exe"; Description: "Open PhoneBridge"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
-Type: filesandordirs; Name: "{userprofile}\.phonebridge"
+Type: filesandordirs; Name: "{%USERPROFILE}\.phonebridge"

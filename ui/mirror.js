@@ -3,7 +3,7 @@ const q = new URLSearchParams(location.search);
 const kind = q.get('kind') || 'screen', label = q.get('label') || 'Screen', serial = q.get('serial');
 const settings = { res: q.get('res') || 'native', fps: q.get('fps') === 'max' ? null : Number(q.get('fps')), bitrate: Number(q.get('bitrate') || 24), audio: q.get('audio') === '1', record: false };
 const $ = (id) => document.getElementById(id);
-const cv = $('cv'), box = $('box'), msg = $('msg'), stage = $('stage'), ctx = cv.getContext('2d');
+const cv = $('cv'), box = $('box'), msg = $('msg'), stage = $('stage'), ctx = cv.getContext('2d', { desynchronized: true, alpha: false });
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1600); }
 let id = null, W = 0, H = 0, dec = null, cfg = null, keyed = false;
 const win = window.__TAURI__.window.getCurrentWindow();
@@ -67,7 +67,8 @@ function onPacket(ab) {
   if (t === 0) { setSize(dv.getUint32(1), dv.getUint32(5)); keyed = false; return; }
   if (!dec) {
     dec = new VideoDecoder({
-      output: (f) => { if (cv.width !== f.displayWidth || cv.height !== f.displayHeight) setSize(f.displayWidth, f.displayHeight); ctx.drawImage(f, 0, 0); f.close(); msg.style.display = 'none'; },
+      // Always show the newest picture: if decoded frames pile up, drop the old ones instead of falling behind.
+      output: (f) => { if (dec.decodeQueueSize > 2) { f.close(); return; } if (cv.width !== f.displayWidth || cv.height !== f.displayHeight) setSize(f.displayWidth, f.displayHeight); ctx.drawImage(f, 0, 0); f.close(); msg.style.display = 'none'; },
       error: (e) => console.error('decoder', e),
     });
   }
@@ -75,7 +76,7 @@ function onPacket(ab) {
   if (t === 1) { cfg = data.slice(); dec.configure({ codec: findCodec(data), optimizeForLatency: true }); return; }
   let chunk = data;
   if (!keyed) { if (t !== 2) return; keyed = true; if (cfg) { chunk = new Uint8Array(cfg.length + data.length); chunk.set(cfg); chunk.set(data, cfg.length); } }
-  if (dec.decodeQueueSize > 8 && t !== 2) return;
+  if (dec.decodeQueueSize > 4 && t !== 2) return;
   try { dec.decode(new EncodedVideoChunk({ type: t === 2 ? 'key' : 'delta', timestamp: Number(dv.getBigUint64(1)), data: chunk })); } catch (e) { console.error(e); }
 }
 

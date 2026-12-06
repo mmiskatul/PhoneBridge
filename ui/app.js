@@ -1,19 +1,19 @@
 const { invoke } = window.__TAURI__.core;
 
 /* ---------- state ---------- */
-const DEFAULTS = { autoMirror: true, preset: 'balanced', res: 'native', fps: 'max', bitrate: 24, audio: true, calls: true, ipH: 1080, ipF: 60 };
+const DEFAULTS = { autoMirror: true, preset: 'gaming', res: '1080', fps: 60, bitrate: 12, audio: true, calls: true, ipH: 1080, ipF: 60 };
 const PRESETS = {
-  gaming:   { name: 'Gaming',        desc: 'Lowest delay',   res: '1080',   fps: 'max', bitrate: 16 },
-  balanced: { name: 'Balanced',      desc: 'Sharp + smooth', res: 'native', fps: 'max', bitrate: 24 },
+  gaming:   { name: 'Low latency',   desc: 'Fastest response', res: '1080', fps: 60,    bitrate: 12 },
+  balanced: { name: 'Balanced',      desc: 'Sharp + smooth', res: '1080',   fps: 'max', bitrate: 20 },
   quality:  { name: 'Best quality',  desc: 'Highest detail', res: 'native', fps: 'max', bitrate: 50 },
   battery:  { name: 'Battery saver', desc: 'Light on phone', res: '720',    fps: 30,    bitrate: 6 },
 };
 const S = {
   st: null, mode: 'android', preview: null, snapDims: '', previewing: false, apps: null, filter: '', downloading: false,
   manualMode: false,
-  cfg: Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('pb.cfg.v3') || '{}')),
+  cfg: Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('pb.cfg.v4') || '{}')),
 };
-const save = () => localStorage.setItem('pb.cfg.v3', JSON.stringify(S.cfg));
+const save = () => localStorage.setItem('pb.cfg.v4', JSON.stringify(S.cfg));
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const dev = () => (S.st && S.st.devices[0]) || null;

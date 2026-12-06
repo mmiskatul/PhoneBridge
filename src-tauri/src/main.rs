@@ -363,6 +363,7 @@ async fn start_stream(
         "tunnel_forward=true".into(), format!("audio={}", s.audio), format!("control={}", control.unwrap_or(false)), "video_codec=h264".into(),
         format!("max_fps={fps}"), format!("video_bit_rate={}", s.bitrate as u64 * 1_000_000),
     ];
+    a.push("video_codec_options=priority:int=0,latency:int=0".into());
     if s.audio { a.push("audio_codec=raw".into()); }
     match s.res.as_str() {
         "1080" => a.push("max_size=1920".into()),
@@ -426,6 +427,7 @@ async fn start_stream(
     if control.unwrap_or(false) {
         for _ in 0..30 {
             if let Ok(c) = TcpStream::connect(("127.0.0.1", port)) {
+                let _ = c.set_nodelay(true);
                 // drain messages the phone sends back (clipboard etc.) so it never blocks
                 if let Ok(mut rd) = c.try_clone() {
                     std::thread::spawn(move || {

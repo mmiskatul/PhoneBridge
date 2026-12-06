@@ -4,18 +4,16 @@ const kind = q.get('kind') || 'screen', label = q.get('label') || 'Screen', seri
 const settings = { res: q.get('res') || 'native', fps: q.get('fps') === 'max' ? null : Number(q.get('fps')), bitrate: Number(q.get('bitrate') || 24), audio: q.get('audio') === '1', record: false };
 const $ = (id) => document.getElementById(id);
 const cv = $('cv'), box = $('box'), msg = $('msg'), stage = $('stage'), ctx = cv.getContext('2d');
-const MUTE_ON = document.getElementById('mute').innerHTML;
-const MUTE_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1600); }
 let id = null, W = 0, H = 0, dec = null, cfg = null, keyed = false;
 const win = window.__TAURI__.window.getCurrentWindow();
 
 /* ---------- fit the phone into the window, keeping its shape (rotation-aware) ---------- */
 function fit() {
   if (!W) return;
-  const cw = stage.clientWidth - 16, ch = stage.clientHeight - 16;
+  const cw = stage.clientWidth - 12, ch = stage.clientHeight - 12;
   const s = Math.min(cw / W, ch / H);
   box.style.width = Math.floor(W * s) + 'px'; box.style.height = Math.floor(H * s) + 'px';
-  $('info').textContent = `${W}×${H} · ${W > H ? 'landscape' : 'portrait'}`;
 }
 addEventListener('resize', fit);
 new ResizeObserver(fit).observe(stage);
@@ -31,7 +29,25 @@ function findCodec(d) {
   }
   return 'avc1.42e01f';
 }
-function setSize(w, h) { W = w; H = h; cv.width = w; cv.height = h; fit(); }
+/* When the phone rotates, the whole window rotates with it (wide for landscape, tall for portrait). */
+let matching = false, curLand = false;
+async function matchWindow() {
+  if (!W) return;
+  const land = W > H;
+  if (matching || land === curLand) { fit(); return; }
+  matching = true;
+  try {
+    const pad = 12, aw = screen.availWidth, ah = screen.availHeight;
+    let sw, sh;
+    if (land) { sw = Math.min(aw * 0.94 - pad, (ah * 0.9 - pad) * W / H); sh = sw * H / W; }
+    else { sh = Math.min(ah * 0.92 - pad, 900); sw = sh * W / H; }
+    const { LogicalSize } = window.__TAURI__.dpi;
+    await win.setSize(new LogicalSize(Math.max(300, Math.round(sw + pad)), Math.max(300, Math.round(sh + pad))));
+    try { await win.center(); } catch (e) {}
+    curLand = land;
+  } catch (e) { console.error('resize', e); } finally { setTimeout(() => { matching = false; fit(); }, 300); }
+}
+function setSize(w, h) { W = w; H = h; cv.width = w; cv.height = h; fit(); matchWindow(); }
 /* ---------- phone audio (raw 48 kHz stereo PCM) ---------- */
 let actx = null, gain = null, nextT = 0, muted = false, gotAudio = false;
 function playPcm(ab) {
@@ -43,7 +59,7 @@ function playPcm(ab) {
   const src = actx.createBufferSource(); src.buffer = buf; src.connect(gain);
   const now = actx.currentTime; if (nextT < now + 0.03) nextT = now + 0.06; if (nextT > now + 0.5) nextT = now + 0.06; // stay live
   src.start(nextT); nextT += buf.duration;
-  if (!gotAudio) { gotAudio = true; $('mute').classList.add('on'); }
+  gotAudio = true;
 }
 function onPacket(ab) {
   const dv = new DataView(ab); const t = dv.getUint8(0);
@@ -70,18 +86,27 @@ function pos(e) {
 }
 let down = false;
 const touch = (action, e) => { if (id == null) return; const p = pos(e); invoke('send_touch', { id, action, x: p.x, y: p.y, w: W, h: H }).catch(() => {}); };
-cv.addEventListener('pointerdown', (e) => { down = true; cv.setPointerCapture(e.pointerId); touch(0, e); });
+cv.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; down = true; cv.setPointerCapture(e.pointerId); touch(0, e); });
 cv.addEventListener('pointermove', (e) => { if (down) touch(2, e); });
 cv.addEventListener('pointerup', (e) => { if (!down) return; down = false; touch(1, e); });
 cv.addEventListener('pointercancel', (e) => { if (down) { down = false; touch(1, e); } });
 cv.addEventListener('wheel', (e) => { e.preventDefault(); if (id == null) return; const p = pos(e); invoke('send_scroll', { id, x: p.x, y: p.y, w: W, h: H, hs: 0, vs: Math.max(-16000, Math.min(16000, Math.round(-e.deltaY * 20))) }).catch(() => {}); }, { passive: false });
 const key = (code) => id != null && invoke('send_key', { id, keycode: code }).catch(() => {});
-$('back').onclick = () => key(4); $('home').onclick = () => key(3); $('recents').onclick = () => key(187);
-addEventListener('keydown', (e) => { if (e.key === 'Escape') key(4); if (e.key === 'Home') key(3); });
-$('shot').onclick = async () => { try { const p = await invoke('screenshot', { serial }); $('info').textContent = 'Screenshot saved'; invoke('reveal', { path: p }); } catch (e) { $('info').textContent = String(e); } };
-$('mute').onclick = () => { muted = !muted; if (gain) gain.gain.value = muted ? 0 : 1; if (actx && actx.state === 'suspended') actx.resume(); $('mute').innerHTML = muted ? MUTE_OFF : MUTE_ON; };
+async function shot() { try { const p = await invoke('screenshot', { serial }); toast('Screenshot saved'); invoke('reveal', { path: p }); } catch (e) { toast(String(e)); } }
+function mute() { muted = !muted; if (gain) gain.gain.value = muted ? 0 : 1; if (actx && actx.state === 'suspended') actx.resume(); toast(muted ? 'Sound off' : 'Sound on'); }
+// No toolbar: the whole window is the phone. Shortcuts:
+//   right-click = Back, middle-click = Home, Esc / Backspace = Back, Home key = Home,
+//   Ctrl+R = Recent apps, Ctrl+S = Screenshot, M = mute. Closing the window stops mirroring.
+cv.addEventListener('contextmenu', (e) => { e.preventDefault(); key(4); });
+cv.addEventListener('auxclick', (e) => { if (e.button === 1) { e.preventDefault(); key(3); } });
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.key.toLowerCase() === 's') { e.preventDefault(); shot(); }
+  else if (e.ctrlKey && e.key.toLowerCase() === 'r') { e.preventDefault(); key(187); }
+  else if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); key(4); }
+  else if (e.key === 'Home') { e.preventDefault(); key(3); }
+  else if (e.key.toLowerCase() === 'm' && !e.ctrlKey) mute();
+});
 addEventListener('pointerdown', () => { if (actx && actx.state === 'suspended') actx.resume(); }, true);
-$('stop').onclick = async () => { if (id != null) await invoke('stop_source', { id }); win.close(); };
 
 /* ---------- go ---------- */
 (async () => {

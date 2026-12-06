@@ -517,7 +517,7 @@ async fn open_mirror(app: tauri::AppHandle, kind: String, label: String, serial:
     let (dw, dh) = size
         .and_then(|z| z.split_once('x').map(|(a, b)| (a.trim().parse::<f64>().unwrap_or(1080.0), b.trim().parse::<f64>().unwrap_or(2400.0))))
         .unwrap_or((1080.0, 2400.0));
-    let (mut h, toolbar) = (820.0_f64, 52.0_f64);
+    let (mut h, toolbar) = (820.0_f64, 0.0_f64);
     let mut w = (h * dw / dh).max(300.0);
     if w > 1100.0 { w = 1100.0; h = w * dh / dw; }
     let label_w = format!("mirror-{n}");

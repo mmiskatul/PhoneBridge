@@ -363,7 +363,8 @@ async fn start_stream(
         "tunnel_forward=true".into(), format!("audio={}", s.audio), format!("control={}", control.unwrap_or(false)), "video_codec=h264".into(),
         format!("max_fps={fps}"), format!("video_bit_rate={}", s.bitrate as u64 * 1_000_000),
     ];
-    a.push("video_codec_options=priority:int=0,latency:int=0".into());
+    // Real-time priority always. Low-bitrate presets: zero-buffer latency mode. Quality presets: H.264 High profile for sharper detail.
+    a.push(if s.bitrate <= 20 { "video_codec_options=priority:int=0,latency:int=0" } else { "video_codec_options=priority:int=0,profile:int=8,level:int=16384" }.into());
     if s.audio { a.push("audio_codec=raw".into()); }
     match s.res.as_str() {
         "1080" => a.push("max_size=1920".into()),

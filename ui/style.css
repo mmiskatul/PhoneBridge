@@ -150,3 +150,7 @@ select.big:hover { border-color: #55555b; }
 .plab { font-weight: 600; font-size: 13px; }
 .plab small { display: block; color: var(--mute); font-weight: 400; font-size: 12px; }
 .pnote { color: var(--mute); font-size: 12.5px; padding: 10px 12px 8px; border-top: 1px solid var(--line); margin-top: 6px; }
+
+/* settings shown directly under the phone details */
+.setcard { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 6px 4px 4px; }
+.settitle { font-size: 12px; color: var(--mute); font-weight: 600; padding: 4px 10px 2px; }

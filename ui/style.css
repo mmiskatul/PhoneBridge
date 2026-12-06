@@ -160,3 +160,5 @@ select.big:hover { border-color: #55555b; }
 .btnrow .btn { width: auto; }
 .btnrow .btn.go, .btnrow .btn.stop { flex: 3; }
 .btnrow #shot { flex: 2; padding-left: 8px; padding-right: 8px; }
+
+.chev.down { transform: rotate(225deg); margin-top: -4px; }

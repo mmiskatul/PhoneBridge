@@ -132,14 +132,13 @@ function renderPanel() {
   p.innerHTML = `
     <div class="devcard"><div class="devname">${d ? esc(d.model) : 'No phone'}</div>
       <div class="chips2">${d ? `<span>${esc(d.size || '')}</span><span>up to ${d.max_fps} fps</span>${d.link_mbps ? `<span>USB ~${d.link_mbps} Mbps</span>` : ''}` : ''}</div></div>
+    <button class="dd" data-pop="preset"><span class="ddl">How should it look?</span><span class="ddv">${esc(presetName)}</span><i class="chev down"></i></button>
     <div class="setcard"><div class="settitle">More options</div>
       <div class="pgrp"><div class="plab">Picture size<small>Smaller is faster</small></div><select data-sel="res">${resOptions(d).map(([v, l]) => opt(v, l, c.res)).join('')}</select></div>
       <div class="pgrp"><div class="plab">Smoothness<small>Pictures per second</small></div><select data-sel="fps">${opt(30, 'Standard · 30', c.fps)}${opt(60, 'Smooth · 60', c.fps)}${opt('max', 'Max · ' + maxf, c.fps)}</select></div>
-      <div class="pgrp"><div class="plab">Sharpness<small>How much detail is sent</small></div><select data-sel="bitrate">${[[12, 'Standard'], [24, 'Good'], [40, 'High'], [60, 'Very high']].filter(([v]) => v < mb).map(([v, l]) => opt(v, l + ' · ' + v + ' Mbps', c.bitrate)).join('')}${opt('max', 'Max · ' + mb + ' Mbps', c.bitrate)}</select></div>
-      <div class="pnote">${d && d.link_mbps ? 'Your USB cable moves about ' + d.link_mbps + ' Mbps, so the sharpest setting for it is ' + mb + ' Mbps. A faster cable or port allows more.' : 'Checking your USB speed…'}</div></div>
+      <div class="pgrp"><div class="plab">Sharpness<small>How much detail is sent</small></div><select data-sel="bitrate">${[[12, 'Standard'], [24, 'Good'], [40, 'High'], [60, 'Very high']].filter(([v]) => v < mb).map(([v, l]) => opt(v, l + ' · ' + v + ' Mbps', c.bitrate)).join('')}${opt('max', 'Max · ' + mb + ' Mbps', c.bitrate)}</select></div></div>
     <div class="grow"></div>
     <div class="row"><div class="n">Phone sound<span>Play the phone's audio on this PC</span></div>${sw('audio', c.audio)}</div>
-    <button class="dd" data-pop="preset"><span class="ddl">How should it look?</span><span class="ddv">${esc(presetName)}</span><i class="chev"></i></button>
     ${lives.length ? `<div class="chips">${lives.map((r) => `<span class="chip">${esc(r.label)}<button data-stop="${r.id}">Stop</button></span>`).join('')}</div>` : ''}
     <div class="btnrow">
       ${runningBy('Screen') ? '<button class="btn stop" id="stopall">Stop mirroring</button>' : `<button class="btn go" id="go" ${d ? '' : 'disabled'}>Start mirroring</button>`}
@@ -166,7 +165,8 @@ function openPop(key, anchor) {
   const el = document.createElement('div'); el.className = 'popover'; el.innerHTML = POPS[key](); document.body.appendChild(el);
   const r = anchor.getBoundingClientRect();
   el.style.left = r.left + 'px'; el.style.width = r.width + 'px';
-  el.style.bottom = (innerHeight - r.top + 8) + 'px'; el.style.maxHeight = Math.max(180, r.top - 20) + 'px';
+  if (r.top < innerHeight * 0.45) { el.style.top = (r.bottom + 6) + 'px'; el.style.maxHeight = Math.max(180, innerHeight - r.bottom - 20) + 'px'; }   // near the top: open downward
+  else { el.style.bottom = (innerHeight - r.top + 6) + 'px'; el.style.maxHeight = Math.max(180, r.top - 20) + 'px'; }                                      // near the bottom: open upward
   pop = { el, key };
   el.querySelectorAll('[data-pk]').forEach((b) => (b.onclick = () => { closePop(); applyPreset(b.dataset.pk); }));
   el.querySelectorAll('[data-src]').forEach((b) => (b.onclick = () => { closePop(); const [k, l] = b.dataset.src.split(':'); startLive(k, l); }));

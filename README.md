@@ -7,7 +7,7 @@
 **Free, open-source phone mirroring for your computer.** Plug in your phone, choose how it should look, press **Start mirroring**, and your phone appears live in its own window that you can click, scroll and control. No account, no subscription, no cloud: everything stays between your phone and your computer.
 
 <p align="center">
-  <img src="docs/images/options.png" alt="PhoneBridge main window" width="760">
+  <img src="docs/images/more_pop.png" alt="PhoneBridge main window with the More options pop-up" width="760">
 </p>
 
 ## Contents
@@ -155,7 +155,7 @@ PhoneBridge asks the phone for permission by itself as soon as it's plugged in. 
 
 ## Using PhoneBridge
 1. Open **PhoneBridge** with the phone connected.
-2. Under **How should it look?** pick one:
+2. Click **How should it look?** (a pop-up opens above the button) and choose one:
 
    | Choice | Good for | Picture size | Smoothness | Sharpness |
    |---|---|---|---|---|
@@ -166,12 +166,14 @@ PhoneBridge asks the phone for permission by itself as soon as it's plugged in. 
 
 3. Press **Start mirroring**. Your phone opens in its own window.
 
-**More options** lets you change each part yourself:
+<p align="center"><img src="docs/images/preset_pop.png" alt="Choosing how it should look" width="70%"></p>
+
+**More options** (also a pop-up above its button) lets you change each part yourself:
 
 - **Picture size:** lists the exact sizes for *your* phone, for example `Max · 1440×3200`, `QHD · 1152×2560`, `Full HD · 864×1920`. Smaller is faster.
 - **Smoothness:** how many pictures per second. Your phone's best is shown (for example 120).
 - **Sharpness:** how much detail is sent. **Max** is measured from your real USB cable, so it never promises more than the cable can carry. A faster cable or port allows more.
-- **Phone sound:** plays the phone's audio on the computer.
+- **Phone sound:** a switch in the main window. It plays the phone's audio on the computer.
 
 ### The mirror window
 The mirror window is just your phone, nothing else. When you rotate the phone, the window rotates with it: tall for portrait, wide and big for landscape.

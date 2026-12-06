@@ -20,6 +20,7 @@ foreach ($t in @((Join-Path ([Environment]::GetFolderPath('Programs')) 'PhoneBri
     $s = $shell.CreateShortcut($t)
     $s.TargetPath = Join-Path $dest 'PhoneBridge.exe'
     $s.WorkingDirectory = $dest
+    $s.IconLocation = (Join-Path $dest 'PhoneBridge.exe') + ',0'
     $s.Description = 'PhoneBridge - phone mirroring'
     $s.Save()
 }

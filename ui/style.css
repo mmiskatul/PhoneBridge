@@ -162,3 +162,7 @@ select.big:hover { border-color: #55555b; }
 .btnrow #shot { flex: 2; padding-left: 8px; padding-right: 8px; }
 
 .chev.down { transform: rotate(225deg); margin-top: -4px; }
+
+/* header logo is the real app icon */
+img.logo { width: 30px; height: 30px; border-radius: 7px; background: none; display: block; }
+.brand { font-weight: 600; font-size: 15px; letter-spacing: .1px; }

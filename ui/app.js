@@ -72,7 +72,7 @@ function renderTop() {
     else if (st.blocked === 'unauthorized') { dot = 'warn'; text = 'Tap “Allow” on your phone'; }
     else { dot = 'warn'; text = 'No phone connected'; }
   }
-  $('#top').innerHTML = `<div class="brand"><div class="logo">B</div>PhoneBridge</div>
+  $('#top').innerHTML = `<div class="brand"><img class="logo" src="icon.png" alt="">PhoneBridge</div>
     ${showSwitch ? `<div class="seg"><button data-mode="android" class="${S.mode === 'android' ? 'sel' : ''}">Android</button><button data-mode="iphone" class="${S.mode === 'iphone' ? 'sel' : ''}">iPhone</button></div>` : ''}
     <div class="status"><span class="dot ${dot}"></span><span>${text}</span></div>`;
   document.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => { S.mode = b.dataset.mode; S.manualMode = true; render(); }));

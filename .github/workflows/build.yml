@@ -1,0 +1,115 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            name: linux-x64
+            ext: ""
+          - os: macos-latest    # Apple Silicon
+            name: macos-arm64
+            ext: ""
+          - os: macos-15-intel  # Intel
+            name: macos-x64
+            ext: ""
+          - os: windows-latest
+            name: windows-x64
+            ext: ".exe"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev \
+            libxrandr-dev libxi-dev libgl1-mesa-dev libegl1-mesa-dev libgtk-3-dev libssl-dev pkg-config
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release
+
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p dist/phonebridge-${{ matrix.name }}
+          cp target/release/phonebridge${{ matrix.ext }} README.md dist/phonebridge-${{ matrix.name }}/
+          cd dist
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cp ../installer/install.ps1 phonebridge-${{ matrix.name }}/
+            7z a phonebridge-${{ matrix.name }}.zip phonebridge-${{ matrix.name }}
+          else
+            tar -czf phonebridge-${{ matrix.name }}.tar.gz phonebridge-${{ matrix.name }}
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phonebridge-${{ matrix.name }}
+          path: dist/phonebridge-${{ matrix.name }}.*
+
+  app:
+    name: app (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: windows-x64, ext: ".exe" }
+          - { os: ubuntu-22.04, name: linux-x64, ext: "" }
+          - { os: macos-latest, name: macos-arm64, ext: "" }
+          - { os: macos-15-intel, name: macos-x64, ext: "" }
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.os != 'windows-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev libssl-dev pkg-config
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release -p phonebridge-app
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p dist/phonebridge-app-${{ matrix.name }}
+          cp target/release/phonebridge-app${{ matrix.ext }} README.md LICENSE THIRD_PARTY.md dist/phonebridge-app-${{ matrix.name }}/
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cp installer/install.ps1 dist/phonebridge-app-${{ matrix.name }}/
+            cd dist && 7z a phonebridge-app-${{ matrix.name }}.zip phonebridge-app-${{ matrix.name }}
+          else
+            cd dist && tar -czf phonebridge-app-${{ matrix.name }}.tar.gz phonebridge-app-${{ matrix.name }}
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phonebridge-app-${{ matrix.name }}
+          path: dist/phonebridge-app-${{ matrix.name }}.*
+
+  release:
+    needs: [build, app]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*

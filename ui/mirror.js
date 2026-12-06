@@ -42,12 +42,20 @@ async function matchWindow() {
     if (land) { sw = Math.min(aw * 0.94 - pad, (ah * 0.9 - pad) * W / H); sh = sw * H / W; }
     else { sh = Math.min(ah * 0.92 - pad, 900); sw = sh * W / H; }
     const { LogicalSize, PhysicalPosition } = window.__TAURI__.dpi;
-    // Grow or shrink around the window's own center, so it stays in the middle (not left-to-right).
+    // Rotate around the window's own center: remember the center, resize, then put the center back.
+    // The window grows or shrinks equally on the left and right (and top and bottom), never from one corner.
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const pos0 = await win.outerPosition(), size0 = await win.outerSize();
     const cx = pos0.x + size0.width / 2, cy = pos0.y + size0.height / 2;
     await win.setSize(new LogicalSize(Math.max(300, Math.round(sw + pad)), Math.max(300, Math.round(sh + pad))));
-    await new Promise((r) => setTimeout(r, 120));
-    const size1 = await win.outerSize();
+    // wait until Windows has really applied the new size (two identical reads in a row)
+    let last = null, stable = 0, size1 = size0;
+    for (let i = 0; i < 25 && stable < 2; i++) {
+      await sleep(40);
+      size1 = await win.outerSize();
+      stable = last && size1.width === last.width && size1.height === last.height ? stable + 1 : 0;
+      last = size1;
+    }
     let nx = Math.round(cx - size1.width / 2), ny = Math.round(cy - size1.height / 2);
     if (ny < 0 && (screen.availTop || 0) >= 0) ny = 0;   // never push the title bar off the top of the screen
     await win.setPosition(new PhysicalPosition(nx, ny));

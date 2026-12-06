@@ -587,6 +587,7 @@ async fn open_mirror(app: tauri::AppHandle, kind: String, label: String, serial:
         .icon(app_icon()).map_err(|e| e.to_string())?
         .inner_size(w, h + toolbar)
         .min_inner_size(240.0, 360.0)
+        .center()
         .build()
         .map_err(|e| e.to_string())?;
     apply_icons(&win);

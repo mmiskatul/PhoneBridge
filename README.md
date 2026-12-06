@@ -51,17 +51,18 @@ Get the latest version from the **[Releases page](https://github.com/mmiskatul/P
 
 ### Windows
 1. Download **`phonebridge-app-windows-x64.zip`** from the table above.
-2. Right-click the zip, choose **Extract All…**, and open the extracted folder.
-3. Click the address bar of the folder, type `powershell` and press Enter, then run:
+2. **Unblock it first** (this avoids the Windows warnings below): right-click the zip › **Properties** › tick **Unblock** at the bottom › **OK**.
+3. Right-click the zip, choose **Extract All…**, and open the extracted folder.
+4. Click the address bar of the folder, type `powershell` and press Enter, then run:
    ```powershell
    powershell -ExecutionPolicy Bypass -File install.ps1
    ```
-4. Open **PhoneBridge** from the Start menu or the desktop shortcut.
+5. Open **PhoneBridge** from the Start menu or the desktop shortcut.
 
 This installs to `%LOCALAPPDATA%\PhoneBridge`. It does **not** need administrator rights.
 
 **Good to know**
-- Windows SmartScreen may say "Windows protected your PC", because the app isn't code-signed yet. Click **More info**, then **Run anyway**.
+- Windows SmartScreen may say **"Windows protected your PC"**, because the app isn't code-signed yet (the publisher is "unknown"). It does not mean the file is harmful. Click **More info**, then **Run anyway**. You can check the source yourself: everything here is open source.
 - Windows 10 needs the free *Microsoft Edge WebView2 Runtime* (Windows 11 already has it): <https://developer.microsoft.com/microsoft-edge/webview2/>
 - Nothing else is needed: `adb` and the phone-side server are inside the app.
 
@@ -219,6 +220,8 @@ Both devices must be on the **same Wi-Fi**. iPhone mirroring is wireless, so it'
 | **Picture is delayed (lag)** | Choose **Fast response**. A faster USB port (blue, USB 3) and a good cable help a lot. |
 | **No sound** | Phone sound needs Android 11 or newer, and the switch must be on *before* you press Start. Click once inside the mirror window (browsers wait for a click before playing sound), and press **M** if it was muted. |
 | **Black window for one app** | Some apps (banking, some video apps) block screen capture on purpose. This can't be changed. |
+| **"Windows protected your PC" (SmartScreen)** | The app isn't code-signed yet. Click **More info**, then **Run anyway**. To avoid it, unblock the zip before extracting (right-click › Properties › Unblock). |
+| **PowerShell says the script is "not digitally signed" or from an "untrusted publisher"** | The script still has the "downloaded from the internet" mark. Run the install command exactly as shown (it uses `-ExecutionPolicy Bypass`), or first run `Get-ChildItem -Recurse \| Unblock-File` in the extracted folder. |
 | **Window doesn't open (Linux)** | Your WebKitGTK may lack the video decoder. Use the [command line](#command-line-cli) version. |
 | **Phone shows "Unauthorized" again** | Android turns USB permission off after a while unless you ticked *Always allow*. Tick it. |
 | **Max sharpness is lower than I expected** | The number comes from a real speed test of your cable. A faster cable or a USB 3 port raises it. |

@@ -80,6 +80,7 @@ struct Inner {
     // serial -> (model, screen size, max fps)
     info: HashMap<String, (String, Option<String>, u32)>,
     usb_iphone: Option<(std::time::Instant, bool)>,
+    speed: HashMap<String, u32>,
     next_win: u32,
     last_reconnect: Option<std::time::Instant>,
 }
@@ -93,6 +94,7 @@ struct DeviceDto {
     size: Option<String>,
     max_fps: u32,
     battery: Option<u32>,
+    link_mbps: Option<u32>,
 }
 
 #[derive(Serialize)]
@@ -156,6 +158,15 @@ fn detect_iphone_usb() -> bool {
     }
 }
 
+/// Measure how fast data really moves between phone and PC over adb (megabits per second).
+fn measure_link(adb: &std::path::Path, serial: &str) -> Option<u32> {
+    let t = std::time::Instant::now();
+    let out = pb::adb_cmd(adb, &Some(serial.to_string())).args(["exec-out", "dd", "if=/dev/zero", "bs=1048576", "count=24"]).stderr(Stdio::null()).output().ok()?;
+    let secs = t.elapsed().as_secs_f64().max(0.05);
+    if out.stdout.len() < 4_000_000 { return None; }
+    Some((out.stdout.len() as f64 * 8.0 / 1e6 / secs) as u32)
+}
+
 fn b64(data: &[u8]) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(data.len() / 3 * 4 + 4);
@@ -210,9 +221,22 @@ async fn status(state: State<'_, AppState>) -> Result<Status, String> {
                 }
             };
             let battery: Option<u32> = None;
-            devices.push(DeviceDto { serial, model, size, max_fps, battery });
+            let link_mbps = {
+                let known = state.0.lock().unwrap().speed.get(&serial).copied();
+                match known {
+                    Some(v) => Some(v),
+                    None if state.0.lock().unwrap().running.is_empty() => {
+                        let v = measure_link(adb, &serial);
+                        if let Some(v) = v { state.0.lock().unwrap().speed.insert(serial.clone(), v); }
+                        v
+                    }
+                    None => None,
+                }
+            };
+            devices.push(DeviceDto { serial, model, size, max_fps, battery, link_mbps });
         }
     }
+    if devices.is_empty() { state.0.lock().unwrap().speed.clear(); }
     if devices.is_empty() && blocked == Some("unauthorized") {
         // Re-raise the "Allow USB debugging?" prompt on the phone every ~15 s until accepted.
         let due = state.0.lock().unwrap().last_reconnect.map_or(true, |t| t.elapsed().as_secs() >= 15);
@@ -367,9 +391,10 @@ async fn start_stream(
     a.push(if s.bitrate <= 20 { "video_codec_options=priority:int=0,latency:int=0" } else { "video_codec_options=priority:int=0,profile:int=8,level:int=16384" }.into());
     if s.audio { a.push("audio_codec=raw".into()); }
     match s.res.as_str() {
+        "native" => {}
         "1080" => a.push("max_size=1920".into()),
         "720" => a.push("max_size=1280".into()),
-        _ => {}
+        n => if let Ok(v) = n.parse::<u32>() { if v >= 320 { a.push(format!("max_size={v}")); } },
     }
     match kind.as_str() {
         "screen" => {}
